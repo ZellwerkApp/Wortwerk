@@ -9,8 +9,8 @@
    "bereich": "Politics & Systems of Government",
    "niveau": "grundlegend",
    "default": true,
-   "topics": 5,
-   "items": 52
+   "topics": 6,
+   "items": 58
   },
   {
    "id": "pol-ukus",
@@ -19,8 +19,8 @@
    "bereich": "Politics & Systems of Government",
    "niveau": "grundlegend",
    "default": true,
-   "topics": 4,
-   "items": 38
+   "topics": 5,
+   "items": 46
   },
   {
    "id": "soc-identity",
@@ -29,8 +29,8 @@
    "bereich": "Society & Models",
    "niveau": "grundlegend",
    "default": true,
-   "topics": 3,
-   "items": 26
+   "topics": 4,
+   "items": 31
   },
   {
    "id": "soc-diversity",
@@ -49,8 +49,8 @@
    "bereich": "Society & Models",
    "niveau": "grundlegend",
    "default": true,
-   "topics": 6,
-   "items": 44
+   "topics": 7,
+   "items": 50
   },
   {
    "id": "arg",
@@ -59,8 +59,8 @@
    "bereich": "Argumentation",
    "niveau": "grundlegend",
    "default": true,
-   "topics": 5,
-   "items": 39
+   "topics": 6,
+   "items": 42
   },
   {
    "id": "txt",
@@ -69,8 +69,8 @@
    "bereich": "Text Types",
    "niveau": "grundlegend",
    "default": true,
-   "topics": 5,
-   "items": 37
+   "topics": 6,
+   "items": 40
   },
   {
    "id": "lang",
@@ -89,8 +89,8 @@
    "bereich": "Operators & Abitur",
    "niveau": "grundlegend",
    "default": true,
-   "topics": 4,
-   "items": 25
+   "topics": 5,
+   "items": 27
   },
   {
    "id": "med",
@@ -109,8 +109,8 @@
    "bereich": "Text Analysis",
    "niveau": "grundlegend",
    "default": true,
-   "topics": 3,
-   "items": 20
+   "topics": 4,
+   "items": 22
   }
  ]
 }
