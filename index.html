@@ -1056,9 +1056,9 @@ $('#packFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{con
 /* ---------- sync from Dropbox ---------- */
 function direct(u){try{const x=new URL(u.trim());if(/(^|\.)dropbox\.com$/.test(x.hostname)){x.hostname='dl.dropboxusercontent.com';x.searchParams.delete('dl');x.searchParams.set('dl','1')}return x.toString()}catch(e){return ''}}
 function packURL(f){if(/^https:\/\//.test(f))return f;try{return new URL('pakete/'+f.replace(/^\/+|^pakete\//g,''),location.href).toString()}catch(e){return ''}}
-async function loadDefaults(){try{const ix=await getJSON(packURL('index.json'));const np={},cfg={};for(const e of ix.packs||[]){if(!e.default)continue;try{const p=await getJSON(packURL(e.file));if(validPack(p)){np[p.id]=p;cfg[p.id]={from:'',to:'',daily:true}}}catch(_){}}if(Object.keys(np).length){S.packs=np;S.packCfg=cfg;save();render()}}catch(e){}}
+async function loadDefaults(manual){if(manual)$('#syncMsg').textContent='Loading content …';try{const ix=await getJSON(packURL('index.json'));const np={},cfg={};for(const e of ix.packs||[]){if(!e.default)continue;try{const p=await getJSON(packURL(e.file));if(validPack(p)){np[p.id]=p;cfg[p.id]={from:'',to:'',daily:true}}}catch(_){}}if(Object.keys(np).length){S.packs=np;S.packCfg=cfg;S.lastSync=today();save();render();if(manual)$('#syncMsg').textContent=`Content updated: ${packs().length} packs, ${topics().length} topics.`}}catch(e){if(manual)$('#syncMsg').textContent='Content could not be loaded. Check your internet connection.'}}
 async function getJSON(u){const d=direct(u);if(!/^https:\/\//.test(d)&&!d.startsWith(location.origin+'/'))throw new Error('Kein https-Link');const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),10000);try{const r=await fetch(d,{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(tm)}}
-async function sync(manual){if(!S.course){if(manual)$('#syncMsg').textContent='No course link entered yet.';return}
+async function sync(manual){if(!S.course){await loadDefaults(manual);return}
  $('#syncMsg').textContent='Loading content …';
  try{const c=await getJSON(S.course);if(c.format!=='biostreak-course')throw new Error('Keine Kurs-Datei');
   if(typeof c.upload==='string'&&/^https:\/\//.test(c.upload)&&!/dropbox\.com\/scl\/(fo|fi)\//.test(c.upload))S.upload=c.upload;if(typeof c.title==='string')S.courseTitle=c.title.slice(0,60);
@@ -1146,7 +1146,7 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 checkStreak();route();
 if(!S.kz)setTimeout(()=>showModal(`<h2>Welcome to Wortwerk</h2><p style="margin-top:8px">One short round every day – and you rise from Independent Thinker to Global Citizen.</p><label class="muted" for="kz0">Your initials (not your full name)</label><input id="kz0" maxlength="16" autocomplete="off" style="margin:6px 0 12px"><button class="btn wide" type="button" id="kz0b">Let's go</button>`),300);
 document.addEventListener('click',e=>{if(e.target.id==='kz0b'){S.kz=$('#kz0').value.trim().slice(0,16);save();$('#modal').classList.remove('on');render()}});
-if(S.course&&S.lastSync!==today())sync(false);else if(!Object.keys(S.packs).length&&location.protocol!=='file:')loadDefaults();
+if(S.lastSync!==today()&&location.protocol!=='file:')sync(false);
 }
 </script>
 </body>
