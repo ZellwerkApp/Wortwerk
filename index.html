@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e9a">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Wortwerk">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Wortwerk – English Abitur Training</title>
+<meta name="claude:search" content="A learning app for daily English Abitur practice (Hamburg, The Individual and Society) with streaks, points, ranks and achievements. Students answer a short round every day on politics, society, argumentation, text types, register, operators, mediation and text analysis, rise from Independent Thinker to Global Citizen and unlock advanced topics. Blue and white interface with rank emblems, similar to a language-learning app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, clear, motivating like a learning app – calm enough for the Oberstufe
+   IDEA: a ladder from the individual to the global citizen, each level a drawn emblem
+   PICTURE: large rank emblem with progress ring and streak flame
+   COLOUR and TYPE: ink blue dominant, amber for streaks; Fraunces + Lexend
+   LAYOUT: one column like an app (max 720px), tab bar at the bottom, quiz as full-screen card */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#0e121a);--card:light-dark(#ffffff,#161c28);--ink:light-dark(#141b2b,#e5eaf4);--soft:light-dark(#57627a,#a6b0c4);--line:light-dark(#d9e0ed,#28314a);--leaf:light-dark(#1f4e9a,#8fb4f0);--leafbg:light-dark(#e4ebf8,#1a2742);--amber:light-dark(#d9820b,#f5b041);--amberbg:light-dark(#fdf0d9,#3a2c12);--bad:light-dark(#b3261e,#f2867f);--badbg:light-dark(#fbe7e5,#3a1d1b);--lock:light-dark(#9aa3b5,#5b6579)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,6vw,38px)}h2{font-size:24px}h3{font-size:18px}
+p{margin:0 0 .6em}
+button{font:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:16px max(4vw,14px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.btn{min-height:48px;padding:10px 18px;border-radius:14px;border:0;background:var(--leaf);color:#fff;font-weight:600;cursor:pointer;font-size:17px}
+:root .btn{color:light-dark(#fff,#0e121a)}
+.btn.ghost{background:transparent;border:2px solid var(--leaf);color:var(--leaf)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.muted{color:var(--soft);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bar{height:10px;border-radius:99px;background:var(--leafbg);overflow:hidden}.bar i{display:block;height:100%;background:var(--leaf);border-radius:99px;transition:width .5s}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{flex:1;max-width:110px;text-align:center;padding:9px 1px 11px;color:var(--soft);text-decoration:none;font-size:11.5px;font-weight:500;min-height:56px;letter-spacing:-.01em}
+@media(max-width:380px){nav.tabs a{font-size:10.5px}}
+nav.tabs a[aria-current=page]{color:var(--leaf)}
+nav.tabs svg{display:block;margin:0 auto 2px;width:24px;height:24px}
+.view{display:none}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:15;background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .in{max-width:720px;margin:0 auto;padding:8px max(4vw,14px);display:flex;align-items:center;gap:10px}
+.tb{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);min-height:48px}
+.tb svg{flex:none}
+.tb b{display:block;font-size:15px;line-height:1.1}.tb small{display:block;font-size:12px;color:var(--soft)}
+.tb-ach{margin-left:auto;gap:2px}
+.tb-ach span.n{font-size:13px;font-weight:600;color:var(--soft);margin-left:4px}
+.fl{position:relative;width:46px;height:52px;flex:none}
+.fl svg{width:46px;height:52px;transform-origin:50% 90%}
+.fl.on svg{animation:flick 1.6s ease-in-out infinite}
+.fl b{position:absolute;left:0;right:0;top:24px;text-align:center;font:700 17px/1 Lexend,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.fl.off b{color:var(--amber);text-shadow:none}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.05,0.97) rotate(-2deg)}60%{transform:scale(.97,1.04) rotate(2deg)}}
+.tb-rank{min-width:0;flex:1}.tb-rank span{min-width:0}.tb-rank b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-ach{flex:none}
+@media(max-width:480px){.tb-fl-t{display:none}.tb-ach svg:nth-of-type(n+3){display:none}.tb-rank svg{width:34px;height:34px}}
+</style>
+<header class="top"><div class="in">
+  <a class="tb" href="#erfolge" aria-label="Streak" id="tbFlame"></a>
+  <a class="tb tb-rank" href="#erfolge" id="tbRank"></a>
+  <a class="tb tb-ach" href="#erfolge" id="tbAch" aria-label="Achievements"></a>
+</div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:560px){.hero{grid-template-columns:minmax(0,1fr)}}
+.emb{position:relative;aspect-ratio:1;max-width:280px;width:100%;margin:0 auto}
+.emb svg{width:100%;height:100%;display:block}
+.stat{display:flex;gap:12px;align-items:center}
+.flame{font-family:Fraunces,serif;font-size:44px;font-weight:700;color:var(--amber);line-height:1}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--leafbg);color:var(--leaf);font-size:13px;font-weight:600}
+.chip.amber{background:var(--amberbg);color:var(--amber)}
+.next{border-left:0;background:var(--leafbg);border-radius:14px;padding:12px 14px;margin-top:12px}
+</style>
+<main>
+<section class="view wrap" id="heute" aria-labelledby="hT">
+  <p class="muted" id="hello"></p>
+  <div class="hero">
+    <div class="emb" id="emblem" aria-hidden="true"></div>
+    <div>
+      <span class="chip" id="rankChip"></span>
+      <h1 id="hT" style="margin:8px 0 6px">—</h1>
+      <div class="bar" aria-label="Progress to the next rank"><i id="xpBar" style="width:0"></i></div>
+      <p class="muted" id="xpTxt" style="margin-top:6px"></p>
+      <p id="rankFact" style="font-size:14px;margin:8px 0 0;font-style:italic"></p>
+      <div class="row" style="margin:14px 0;gap:18px">
+        <div><div class="muted">Best streak</div><div id="bestTxt" style="font-weight:600"></div></div>
+        <div><div class="muted">Jokers</div><div id="jokers" style="font-weight:600"></div></div>
+        <div><div class="muted">Today</div><div id="todayTxt" style="font-weight:600"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card fact" style="margin-top:8px" aria-live="polite">
+    <div class="row" style="justify-content:space-between;gap:8px"><span class="chip amber">💬 Fact of the day</span><span class="muted" id="factTag" style="font-size:13px"></span></div>
+    <h3 id="factT" style="margin:10px 0 4px"></h3>
+    <p id="factX" style="margin:0"></p>
+  </div>
+  <div class="card" style="margin-top:8px">
+    <h2 id="dayT">Your daily round</h2>
+    <p class="muted" id="dayTxt"></p>
+    <button class="btn wide" id="startDay" type="button">Start daily round</button>
+    <div id="nextHint"></div>
+  </div>
+  <div class="card spc" style="margin-top:12px">
+    <div class="row" style="flex-wrap:nowrap;gap:12px"><div class="spic" aria-hidden="true"><svg viewBox="0 0 64 64" width="46" height="46"><circle cx="32" cy="32" r="29" fill="#e65100"/><path d="M35 12L20 36h11l-3 16 16-25H33z" fill="#fff"/></svg></div><div><h3>Mini-game: Lightning Sorter</h3><p class="muted" id="spTxt" style="margin:4px 0 0"></p></div></div>
+    <button class="btn ghost wide" id="spGo" type="button" style="margin-top:10px">Play</button>
+  </div>
+  <div class="card" id="install" style="margin-top:12px;display:none">
+    <h3>Install as an app</h3>
+    <p class="muted" id="installTxt" style="margin-top:6px"></p>
+    <button class="btn ghost" id="installBtn" type="button" style="display:none">Install</button>
+  </div>
+  <p class="muted" id="syncTxt" style="margin-top:12px"></p>
+</section>
+
+<section class="view wrap" id="themen" aria-labelledby="tT">
+  <h1 id="tT" style="margin-bottom:6px">Topics</h1>
+  <p class="muted">A topic counts as mastered when you have answered 80 % of its questions correctly several times in a row. Mastered basics unlock advanced topics.</p>
+  <div id="topicList"></div>
+</section>
+<style>
+.tp{margin-top:12px}.tp h3{margin:2px 0 6px}.tp.locked{opacity:.62}
+.tpl{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.lv{font-size:12px;font-weight:600;color:var(--soft)}
+.links a{color:var(--leaf);font-weight:600;display:inline-block;margin:6px 12px 0 0}
+</style>
+
+<section class="view wrap" id="lernen" aria-labelledby="lT2">
+  <h1 id="lT2">Learn</h1>
+  <p class="muted" id="lCount"></p>
+  <input type="search" id="lq" placeholder="Search, e.g. register, speech, democracy …" autocomplete="off" aria-label="Search Learn cards" style="margin:8px 0">
+  <div class="row" id="lCat" role="group" aria-label="Choose a category" style="gap:6px"></div>
+  <div id="lList"></div>
+</section>
+<style>
+.pkg{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.pkgh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.pkgh h4{margin:4px 0;font-family:Fraunces,Georgia,serif;font-size:17px}
+.btn.sm{min-height:40px;padding:4px 12px;font-size:14px}
+.pkr{padding:8px 0;border-top:1px solid var(--line)}.pkr.off .pkx{opacity:.45}
+.pkon{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.pkon input{width:22px;height:22px;flex:none;margin-top:2px}
+.pkx{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 0 32px;font-size:14px;align-items:center}.pkx label{display:flex;gap:6px;align-items:center}
+.pkx input[type=date]{min-height:40px;padding:4px 8px;width:auto}.pkx input[type=checkbox]{width:20px;height:20px}
+.lb{font-size:20px;margin:18px 0 4px}
+.lk{margin-top:10px;padding:0}.lk summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;padding:14px 16px;min-height:56px}
+.lk summary::-webkit-details-marker{display:none}.lk summary h3{margin:0 0 2px}
+.lkic{width:34px;height:34px;flex:none;border-radius:10px;background:var(--leafbg);color:var(--leaf);display:grid;place-items:center;font-size:14px}
+.lk[open] summary{border-bottom:1px solid var(--line)}
+.lkb{padding:12px 16px 16px}.lkb h4{font-family:Fraunces,Georgia,serif;font-size:17px;margin:14px 0 4px}
+.def{background:var(--leafbg);border-radius:12px;padding:10px 12px}.def p,.bsp p{margin:4px 0 0}
+.bsp{background:var(--amberbg);border-radius:12px;padding:10px 12px;margin-top:12px}
+.erk{margin:4px 0 0;padding-left:20px}.erk li{margin:4px 0}
+.merke{border-left:4px solid var(--leaf);padding:6px 12px;margin-top:12px;font-weight:500}
+.fig{margin:12px 0 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;color:#141b2b}
+.fig figcaption{font-size:13px;color:#5a6b5d;text-align:center;margin-top:2px}
+.figsvg{width:100%;height:auto;display:block}
+.legend{margin:6px 0 0;padding-left:26px;font-size:14px;columns:2;column-gap:18px}.legend li{break-inside:avoid;margin:2px 0}
+@media(max-width:420px){.legend{columns:1}}
+.lsim{margin-top:6px}
+</style>
+
+<section class="view wrap" id="fertig" aria-labelledby="fT">
+  <h1 id="fT">Completed</h1>
+  <p class="muted">All topics you have mastered – with every question, answer and explanation to look up again.</p>
+  <div id="doneList"></div>
+</section>
+<style>
+.dn{margin-top:12px}.dn summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;min-height:48px}
+.dn summary::-webkit-details-marker{display:none}
+.dn .qa{border-top:1px solid var(--line);padding:10px 0}.dn .qa p{margin:0 0 4px}
+.dn .ra{color:var(--leaf);font-weight:600}
+</style>
+
+<section class="view wrap" id="glossar" aria-labelledby="gT">
+  <h1 id="gT">Glossary</h1>
+  <p class="muted" id="gCount"></p>
+  <input type="search" id="gq" placeholder="Search a term, e.g. anaphora, devolution, register …" autocomplete="off" aria-label="Search the glossary" style="margin:8px 0">
+  <div class="row" id="gCat" role="group" aria-label="Choose a category" style="gap:6px"></div>
+  <div id="gList"></div>
+</section>
+<style>
+.gc{min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:14px}
+.gc[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:light-dark(#fff,#0e121a)}
+.gt{margin-top:16px}.gt h2{font-size:20px;margin-bottom:6px}
+.ge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}
+.ge b{font-size:16px}.ge p{margin:4px 0 0}.ge .ex{font-size:14px;color:var(--soft);margin-top:4px}
+</style>
+
+<section class="view wrap" id="erfolge" aria-labelledby="eT">
+  <h1 id="eT">Achievements</h1>
+  <p class="muted" id="achCount"></p>
+  <div id="achList" class="ach"></div>
+  <h2 style="margin:22px 0 8px">The ladder: from individual to global citizen</h2>
+  <div id="ladder"></div>
+</section>
+<style>
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.ac{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.ac svg{width:54px;height:54px}.ac b{display:block;font-size:14px;margin-top:4px}.ac span{font-size:12px;color:var(--soft)}
+.ac.off{opacity:.45}
+.ld{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ld svg{width:52px;height:52px;flex:none}.ld.off{opacity:.4}
+</style>
+
+<section class="view wrap" id="ich" aria-labelledby="iT">
+  <h1 id="iT">Me</h1>
+  <div class="card" style="margin-top:12px">
+    <h3>Your initials</h3>
+    <p class="muted">Only initials, not your full name (e.g. initials + a number). They appear on your results file.</p>
+    <div class="row"><input id="kz" maxlength="16" autocomplete="off" style="flex:1"><button class="btn" id="kzSave" type="button">Save</button></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Hand in your progress</h3>
+    <p class="muted">What you hand in is your current progress: what you have worked on and how well. You can hand in as often as you like; the newest file counts.</p>
+    <details style="margin:6px 0 10px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">View my progress</summary><div id="myStand" class="scroll"></div></details>
+    <button class="btn wide" id="expRes" type="button">Hand in progress</button>
+    <p class="muted" id="upTxt" style="margin-top:8px"></p>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Content</h3>
+    <p class="muted" id="packTxt"></p>
+    <button class="btn ghost" id="syncBtn" type="button">Update content</button>
+    <details style="margin-top:10px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft)">Advanced (only if your teacher tells you)</summary>
+    <label class="muted" for="courseIn">Course link</label>
+    <div class="row"><input id="courseIn" placeholder="https://www.dropbox.com/…" style="flex:1"><button class="btn" id="courseSave" type="button">Connect</button></div>
+    <label class="btn ghost" style="display:inline-flex;align-items:center;margin-top:10px">Load pack file<input type="file" id="packFile" accept=".json,application/json" hidden></label></details>
+    <p class="muted" id="syncMsg" style="margin-top:8px"></p>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Back up your progress</h3>
+    <p class="muted">Your progress is stored only in this browser on this device. Back it up before you change devices or delete browser data.</p>
+    <div class="row"><button class="btn ghost" id="bkSave" type="button">Save backup</button><label class="btn ghost" style="display:inline-flex;align-items:center">Load backup<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div>
+    <p class="muted" id="bkMsg" style="margin-top:8px"></p>
+  </div>
+  <p style="margin-top:22px"><a href="#lehrkraft" style="color:var(--soft)">Teacher area (Lehrkräfte)</a></p>
+</section>
+
+<section class="view wrap" id="lehrkraft" aria-labelledby="lT">
+  <h1 id="lT">Lehrkraft</h1>
+  <form class="card" id="lkGate" style="margin-top:12px">
+    <h3>Passwort</h3>
+    <p class="muted">Dieser Bereich ist für Lehrkräfte.</p>
+    <div class="row"><input id="lkPw" type="password" autocomplete="off" aria-label="Passwort" style="flex:1"><button class="btn" type="submit">Öffnen</button></div>
+    <p class="muted" id="lkMsg" style="margin-top:8px"></p>
+  </form>
+  <div id="lkBody" hidden>
+  <div class="card" style="margin-top:12px">
+    <h3>Klassenübersicht</h3>
+    <p class="muted">Zeigt alle Schüler·innen, die ihren Lernstand abgegeben haben – mit Level, XP, Streak und Stand je Thema. Pro Kürzel zählt die neueste Abgabe.</p>
+    <div id="dbxOff">
+      <details style="margin:8px 0"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Abgaben automatisch aus Dropbox laden (einmal einrichten)</summary>
+      <ol class="muted" style="padding-left:20px;margin:6px 0">
+        <li>Öffne dropbox.com/developers/apps → <b>Create app</b> → „Scoped access“ → „Full Dropbox“ → Name z. B. „Wortwerk Auswertung“.</li>
+        <li>Reiter <b>Permissions</b>: Haken bei <b>files.metadata.read</b> und <b>files.content.read</b> → Submit.</li>
+        <li>Reiter <b>Settings</b> → <b>Redirect URIs</b>: <code id="dbxRedir"></code> eintragen → Add.</li>
+        <li>Den <b>App key</b> (Settings) hier einfügen und verbinden.</li>
+      </ol>
+      <div class="row"><input id="dbxKey" placeholder="App key" autocomplete="off" style="flex:1"><button class="btn" id="dbxConnect" type="button">Mit Dropbox verbinden</button></div>
+      <p class="muted" style="font-size:13px;margin-top:6px">Der Zugang wird nur auf diesem Gerät gespeichert und erlaubt nur Lesen.</p></details>
+    </div>
+    <div id="dbxOn" hidden>
+      <label class="muted" for="dbxPath">Abgabe-Ordner in deiner Dropbox</label>
+      <div class="row"><input id="dbxPath" placeholder="/Wortwerk/Abgabe" style="flex:1"><button class="btn ghost" id="dbxFind" type="button">Ordner suchen</button></div>
+      <div id="dbxFound" class="row" style="gap:6px;margin-top:6px"></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="dbxReload" type="button">Abgaben neu laden</button><button class="btn ghost sm" id="dbxOffBtn" type="button">Dropbox trennen</button></div>
+    </div>
+    <div class="row" style="margin-top:8px"><label class="btn ghost" style="display:inline-flex;align-items:center">Dateien wählen (JSON oder ZIP)<input type="file" id="resFiles" multiple hidden></label><button class="btn ghost" id="pdfOut" type="button" disabled>PDF herunterladen</button><button class="btn ghost" id="csvOut" type="button" disabled>CSV</button></div>
+    <p class="muted" id="dbxMsg" aria-live="polite" style="margin-top:6px"></p>
+    <div id="classOut" style="margin-top:8px"></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Pakete verwalten &amp; Kurs-Datei</h3>
+    <p class="muted">Hier legst du fest, welche Pakete deine Klasse sieht, in welchem Zeitraum, und welche in der täglichen Übungsrunde vorkommen. Danach „kurs.json speichern“ und in Dropbox die alte kurs.json durch die neue ersetzen (gleicher Name). Die Apps übernehmen das beim nächsten Öffnen.</p>
+    <label class="muted" for="cTitle">Kursname</label><input id="cTitle" value="Englisch S4">
+    <label class="muted" for="cUp" style="display:block;margin-top:8px">Abgabe-Link (Dropbox-Dateianfrage oder LMS-Abgabe)</label><input id="cUp" placeholder="https://www.dropbox.com/request/…">
+    <p class="muted" style="margin:12px 0 4px"><b>Aktiv</b> = sichtbar unter „Themen“ und zum freien Üben. <b>Tagesrunde</b> = kommt in die tägliche Rotation. Ohne Datum gilt ein Paket ab sofort und unbefristet. Abwählen blendet aus; der Fortschritt der Schüler bleibt erhalten.</p>
+    <p class="muted" id="pkSum" aria-live="polite"></p>
+    <div id="pkMgr"><p class="muted">Lade Paketliste …</p></div>
+    <label class="muted" for="cPacks" style="display:block;margin-top:12px">Weitere eigene Pakete aus Dropbox: geteilte Links, einer pro Zeile (immer aktiv, in der Tagesrunde)</label><textarea id="cPacks" rows="3"></textarea>
+    <button class="btn" id="cMake" type="button" style="margin-top:10px">kurs.json speichern</button>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Neues Fragenpaket schreiben</h3>
+    <p class="muted">Schreibe im Textformat unten. <b>#</b> Paketname · <b>##</b> Thema mit [grund] oder [vertief: thema-titel] · <b>?</b> Frage · <b>+</b> richtige, <b>-</b> falsche Antwort · <b>= wahr</b> oder <b>= falsch</b> für Wahr/Falsch · <b>1.</b> <b>2.</b> … für Reihenfolgen (in richtiger Reihenfolge) · <b>!</b> Erklärung · <b>&gt;</b> Link (Titel | https://…).</p>
+    <textarea id="pSrc" rows="14" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" id="pCheck" type="button">Prüfen</button><button class="btn" id="pMake" type="button">Paket speichern</button></div>
+    <pre id="pOut" class="muted" style="white-space:pre-wrap;margin-top:8px"></pre>
+  </div>
+  </div>
+</section>
+</main>
+
+<style>
+.quiz{position:fixed;inset:0;background:var(--bg);z-index:25;display:none;overflow:auto}
+.quiz.on{display:block}
+.qtop{display:flex;align-items:center;gap:12px}
+.dots{display:flex;gap:5px;flex:1}.dots i{flex:1;height:8px;border-radius:99px;background:var(--line)}.dots i.ok{background:var(--leaf)}.dots i.no{background:var(--bad)}.dots i.cur{background:var(--amber)}
+.qq{font-size:20px;font-weight:500;margin:18px 0 14px;line-height:1.35}
+.opt{display:block;width:100%;text-align:left;min-height:52px;padding:12px 14px;margin:8px 0;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:16px}
+.opt.sel{border-color:var(--amber)}.opt.ok{border-color:var(--leaf);background:var(--leafbg)}.opt.no{border-color:var(--bad);background:var(--badbg)}
+.ord{display:flex;gap:8px;align-items:center;margin:8px 0}.ord span{flex:1;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.ord button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.fb{border-radius:14px;padding:12px 14px;margin:12px 0}.fb.ok{background:var(--leafbg)}.fb.no{background:var(--badbg)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}.modal .card{max-width:460px;width:100%;text-align:center}
+.pop{animation:pop .6s ease}@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+</style>
+<div class="quiz" id="quiz" role="dialog" aria-modal="true" aria-labelledby="qq">
+  <div class="wrap">
+    <div class="qtop"><button class="btn ghost" id="qClose" type="button" aria-label="Quit round" style="min-height:44px;padding:6px 12px">✕</button><div class="dots" id="dots"></div><span class="chip amber" id="qXp">+0</span></div>
+    <p class="muted" id="qTopic" style="margin:14px 0 0"></p><span class="chip amber" id="qType" hidden style="margin-top:6px"></span>
+    <div class="qq" id="qq"></div>
+    <div id="qBody"></div>
+    <div id="qFb"></div>
+    <button class="btn wide" id="qGo" type="button" style="margin-top:8px">Check</button>
+  </div>
+</div>
+<style>
+.qfig{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:10px;color:#1f2d22}
+.slots{display:grid;gap:8px;margin-top:6px}
+.slot{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;border-radius:12px;border:2px dashed var(--line);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font-size:15px}
+.slot .num{width:26px;height:26px;flex:none;border-radius:50%;background:var(--amber);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.slot.cur{border-color:var(--amber);border-style:solid}.slot .ph{color:var(--soft)}
+.slot.ok{border:2px solid var(--leaf);background:var(--leafbg)}.slot.no{border:2px solid var(--bad);background:var(--badbg)}
+.slot small{color:var(--leaf);font-weight:600}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding:10px;border-radius:14px;background:var(--leafbg)}
+.pc{min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:15px;text-align:left}
+.pc.sel{border-color:var(--amber);box-shadow:0 0 0 3px var(--amberbg)}
+.pc.ok{border-color:var(--leaf);background:var(--leafbg)}.pc.no{border-color:var(--bad);background:var(--badbg)}.pc small{color:var(--leaf);font-weight:600}
+.gaptext{font-size:17px;line-height:2.4}.gapb{display:inline-flex;width:auto;min-height:40px;padding:4px 10px;vertical-align:middle;margin:2px 0}
+.mrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px;align-items:center}.ma{font-weight:600}
+@media(max-width:420px){.mrow{grid-template-columns:minmax(0,1fr)}.ma{margin-top:4px}}
+.buckets{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+@media(max-width:480px){.buckets{grid-template-columns:minmax(0,1fr)}}
+.bucket{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:6px;min-height:90px}
+.bh{width:100%;min-height:44px;border:0;border-radius:10px;background:var(--leafbg);color:var(--leaf);font-weight:700;cursor:pointer;font-size:15px}
+.bh.cur{background:var(--amberbg);color:var(--amber);outline:2px dashed var(--amber)}
+.bc{display:flex;flex-direction:column;gap:6px;margin-top:6px}.bc .pc{font-size:14px;min-height:40px}
+.simbox{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;color:#1f2d22}
+.simbox svg,.simbox canvas{display:block;width:100%;height:auto}
+.simst{font-size:14px;margin:8px 0;min-height:2.6em;color:var(--ink)}
+.sc{margin:8px 0}.sc label,.scl{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+.sc output{color:var(--amber);font-weight:700}
+.sc input[type=range]{padding:0;border:0;background:none;accent-color:var(--leaf);height:36px}
+.seg{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}.seg button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{border-color:var(--leaf);background:var(--leafbg);color:var(--leaf);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;font-size:13px;margin-top:8px}
+.mlog table{margin-top:8px;font-size:14px}
+.spic{flex:none;width:46px;height:46px}.fact{background:linear-gradient(135deg,var(--amberbg),var(--card) 70%)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0}.kpis div{background:var(--leafbg);border-radius:12px;padding:8px;text-align:center}.kpis b{display:block;font-size:20px}.kpis span{font-size:12px;color:var(--soft)}
+@media(max-width:420px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stu{margin-top:8px;padding:0}.stu summary{list-style:none;display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer;min-height:56px}.stu summary::-webkit-details-marker{display:none}
+.stuk{font-weight:700;min-width:58px}.stum{flex:1;display:flex;flex-direction:column;gap:3px;font-size:13px;min-width:0}.stub{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.stub i{display:block;height:100%;background:var(--leaf)}
+.stus{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px}.pill{font-size:11px;padding:1px 8px;border-radius:999px}.pill.ok{background:var(--leafbg);color:var(--leaf)}.pill.warn{background:var(--amberbg);color:var(--amber)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.stud{padding:0 12px 12px}.btn[aria-pressed=true]{background:var(--leafbg);border-color:var(--leaf)}
+.mseq{display:flex;flex-wrap:wrap;gap:8px}.mcod{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--leafbg)}
+.mb{width:34px;height:40px;border:2px solid transparent;border-radius:8px;font-weight:700;font-size:15px;color:#1f2d22;cursor:pointer}.mb.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--amber)}
+.mprot{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.mprot span{padding:3px 7px;border-radius:8px;background:#e3f2fd;font-size:13px;font-weight:600}.mprot span.diff{background:#ffcdd2}
+.sprint{position:fixed;inset:0;background:var(--bg);z-index:26;display:none;overflow:auto}.sprint.on{display:block}
+.spterm{font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:700;text-align:center;padding:28px 12px;margin:14px 0;border-radius:18px;background:var(--card);border:2px solid var(--line);min-height:120px;display:grid;place-items:center;transition:background .15s}
+.spterm.ok{background:var(--leafbg);border-color:var(--leaf)}.spterm.no{background:var(--badbg);border-color:var(--bad);font-size:20px}
+#spBtns{display:grid;gap:10px}#spBtns .btn{min-height:56px}
+</style>
+<div class="sprint" id="sprint" role="dialog" aria-modal="true" aria-labelledby="spH">
+  <div class="wrap">
+    <div class="qtop"><button class="btn ghost" id="spClose" type="button" aria-label="Quit game" style="min-height:44px;padding:6px 12px">✕</button><div class="bar" style="flex:1"><i id="spBar" style="width:100%;background:var(--amber)"></i></div><span class="chip amber" id="spTime">60 s</span></div>
+    <h2 id="spH" style="margin-top:16px">Lightning Sorter <span class="chip" id="spScore" style="vertical-align:middle">0</span></h2>
+    <p class="muted" id="spQ" style="margin-top:6px"></p>
+    <div class="spterm" id="spTerm" aria-live="polite"></div>
+    <div id="spBtns"></div>
+  </div>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card pop" id="mBody"></div></div>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#heute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c2 5 7 7 7 13a7 7 0 0 1-14 0c0-4 2-6 4-8 0 3 1 4 3 5-1-4 0-7 0-10z"/></svg>Today</a>
+  <a href="#themen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Topics</a>
+  <a href="#lernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Learn</a>
+  <a href="#fertig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Done</a>
+  <a href="#glossar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 8h6M9 12h6"/></svg>Glossary</a>
+  <a href="#erfolge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4h8v5a4 4 0 0 1-8 0zM12 13v4M8 20h8M16 6h3a3 3 0 0 1-3 4M8 6H5a3 3 0 0 0 3 4"/></svg>Badges</a>
+  <a href="#ich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg>Me</a>
+</nav>
+
+<script type="application/json" id="cfg">{"courseUrl": "", "uploadUrl": "", "courseTitle": ""}</script>
+<script type="application/json" id="builtin">[]</script>
+<script type="application/json" id="gloss">[["democracy", "Systems of government", "A system in which power belongs to the people, who rule directly or through elected representatives.", "Germany and the UK are representative democracies."], ["direct democracy", "Systems of government", "Citizens decide on laws themselves, e.g. in referendums.", "Swiss voters decide on many issues in referendums."], ["representative democracy", "Systems of government", "Citizens elect representatives who make decisions on their behalf.", "Voters elect MPs to the House of Commons."], ["monarchy", "Systems of government", "A state with a king or queen as head of state.", "The UK is a constitutional monarchy."], ["constitutional monarchy", "Systems of government", "A monarchy in which the monarch's power is limited by a constitution and parliament.", "The British monarch reigns but does not rule."], ["republic", "Systems of government", "A state whose head of state is not a monarch.", "The USA has been a republic since 1776."], ["dictatorship", "Systems of government", "Rule by one person or group with unlimited power, without free elections.", "Dictatorships often censor the press."], ["totalitarianism", "Systems of government", "A system in which the state tries to control every part of people's lives.", "Orwell's Oceania is a totalitarian state."], ["oligarchy", "Systems of government", "Rule by a small group of powerful (often rich) people.", "Critics warn that big donors turn democracies into oligarchies."], ["theocracy", "Systems of government", "A state ruled according to religious law, often by religious leaders.", "Gilead in 'The Handmaid's Tale' is a theocracy."], ["anarchy", "Systems of government", "The absence of any government or state authority.", "After the collapse of the regime, the country fell into anarchy."], ["separation of powers", "Democracy", "Division of state power into legislative, executive and judiciary.", "Montesquieu described it in 1748."], ["checks and balances", "Democracy", "Mechanisms that allow each branch of government to limit the others.", "Congress can override a presidential veto."], ["rule of law", "Democracy", "The principle that everyone, including the government, is subject to the law.", "Nobody is above the law."], ["civil liberties", "Democracy", "Basic freedoms that protect individuals from the state.", "Freedom of speech is a civil liberty."], ["universal suffrage", "Democracy", "The right of all adult citizens to vote.", "Universal suffrage was achieved in the UK in 1928."], ["social contract", "Democracy", "The idea that people accept a government's authority in exchange for protection of their rights.", "Hobbes, Locke and Rousseau developed social contract theories."], ["tyranny of the majority", "Democracy", "The danger that a majority uses its power to oppress minorities.", "Minority rights protect against the tyranny of the majority."], ["Parliament", "UK & US politics", "The UK legislature: House of Commons, House of Lords and the monarch.", "Parliament passed the Equality Act in 2010."], ["House of Commons", "UK & US politics", "The elected lower house of the UK Parliament with 650 MPs.", "The Prime Minister answers questions in the Commons every week."], ["House of Lords", "UK & US politics", "The unelected upper house of the UK Parliament.", "The Lords can delay but usually not block laws."], ["first-past-the-post", "UK & US politics", "Electoral system in which the candidate with the most votes in a constituency wins.", "Small parties often lose out under first-past-the-post."], ["constituency", "UK & US politics", "An electoral district that elects one MP.", "Each MP represents one constituency."], ["devolution", "UK & US politics", "The transfer of powers from the UK Parliament to Scotland, Wales and Northern Ireland.", "Devolution created the Scottish Parliament in 1999."], ["Congress", "UK & US politics", "The US legislature: Senate and House of Representatives.", "Congress passes federal laws."], ["Electoral College", "UK & US politics", "The body of 538 electors that formally elects the US President.", "A candidate needs 270 electoral votes."], ["Bill of Rights", "UK & US politics", "The first ten amendments to the US Constitution (1791).", "Free speech is protected by the Bill of Rights."], ["veto", "UK & US politics", "The right to reject a decision or law.", "The President vetoed the bill."], ["referendum", "Participation", "A vote in which all citizens decide on a single question.", "The Brexit referendum took place in 2016."], ["voter turnout", "Participation", "The percentage of eligible voters who actually vote.", "Turnout among 18- to 24-year-olds is often low."], ["lobbying", "Participation", "Trying to influence politicians on behalf of an interest group.", "Oil companies spend millions on lobbying."], ["grassroots movement", "Participation", "A movement started and carried by ordinary people.", "Fridays for Future began as a grassroots movement."], ["civil disobedience", "Participation", "Deliberately and peacefully breaking a law to protest against injustice.", "Rosa Parks' refusal was an act of civil disobedience."], ["populism", "Participation", "Politics that presents 'the ordinary people' as fighting a corrupt elite.", "Populist parties have grown in many countries."], ["gerrymandering", "Participation", "Drawing electoral boundaries to give one party an advantage.", "Courts have ruled against extreme gerrymandering."], ["identity", "Identity", "The characteristics, beliefs and group memberships that make a person who they are.", "Her identity is shaped by her Turkish and German roots."], ["sense of belonging", "Identity", "The feeling of being accepted as part of a group.", "Sports clubs can give young people a sense of belonging."], ["role model", "Identity", "A person whose behaviour others admire and copy.", "Many athletes see themselves as role models."], ["peer pressure", "Identity", "Influence from people of your own age to behave like them.", "He started vaping because of peer pressure."], ["conformity", "Identity", "Adjusting your behaviour or opinions to match a group.", "Asch's experiment showed the power of conformity."], ["individualism", "Identity", "Valuing independence, self-reliance and personal freedom.", "Individualism is a core American value."], ["social mobility", "Identity", "The ability to move between social classes.", "Education is key to social mobility."], ["glass ceiling", "Identity", "An invisible barrier that stops women or minorities from reaching top positions.", "She broke the glass ceiling as the first female CEO."], ["American Dream", "Identity", "The belief that anyone can succeed through hard work.", "For many immigrants, the American Dream remains out of reach."], ["meritocracy", "Identity", "A system in which success depends on ability and effort.", "Critics say meritocracy ignores unequal starting points."], ["multiculturalism", "Diversity", "Different cultures living together in one society while keeping their identities.", "London is often called a multicultural city."], ["melting pot", "Diversity", "Image of a society in which cultures merge into one new culture.", "The USA has long been described as a melting pot."], ["salad bowl", "Diversity", "Image of a society in which cultures mix but keep their distinct identities.", "Canada is often described as a salad bowl or mosaic."], ["integration", "Diversity", "Full participation in society while keeping aspects of one's own culture.", "Language courses support integration."], ["assimilation", "Diversity", "Adopting the majority culture and often giving up one's own.", "Earlier policies demanded complete assimilation."], ["stereotype", "Diversity", "An oversimplified, generalised belief about a group.", "The film plays with stereotypes about teenagers."], ["prejudice", "Diversity", "A negative opinion about a group formed without knowledge or reason.", "Prejudice often comes from a lack of contact."], ["discrimination", "Diversity", "Unfair treatment of people because of their group membership.", "Discrimination at work is illegal in the UK."], ["institutional racism", "Diversity", "Racism built into the rules and practices of institutions.", "The Macpherson Report (1999) found institutional racism in the London police."], ["intersectionality", "Diversity", "Overlapping forms of discrimination, e.g. because of race and gender.", "Kimberlé Crenshaw coined the term in 1989."], ["affirmative action", "Diversity", "Policies that favour disadvantaged groups to create equal opportunities.", "Affirmative action in US college admissions is controversial."], ["gender", "Gender", "Socially shaped roles, behaviours and identities connected with being male, female or neither.", "Gender roles have changed a lot since the 1950s."], ["gender pay gap", "Gender", "The difference between the average earnings of men and women.", "The gender pay gap is larger among older workers."], ["feminism", "Gender", "The movement for equal rights for women.", "Feminism has developed in several waves."], ["gender stereotype", "Gender", "A fixed idea about how men or women are or should behave.", "'Boys don't cry' is a gender stereotype."], ["non-binary", "Gender", "A gender identity that is not exclusively male or female.", "Some non-binary people use the pronouns they/them."], ["toxic masculinity", "Gender", "Social norms that pressure men to be dominant and hide emotions.", "The campaign challenges toxic masculinity in sport."], ["welfare state", "Social models", "A state that provides social security, health care and education.", "The NHS is a pillar of the British welfare state."], ["capitalism", "Social models", "An economic system based on private ownership and markets.", "Critics blame capitalism for growing inequality."], ["socialism", "Social models", "A system that favours collective ownership and economic equality.", "Some politicians call themselves democratic socialists."], ["social class", "Social models", "A group of people with similar economic and social status.", "The British class system is a frequent topic in literature."], ["Maslow's hierarchy of needs", "Social models", "A model of human needs from physiological needs to self-actualisation.", "Safety needs come before esteem in Maslow's pyramid."], ["social cohesion", "Social models", "The bonds that hold a society together.", "Rising inequality threatens social cohesion."], ["utopia", "Utopia & dystopia", "An imagined perfect society.", "Thomas More coined the word in 1516."], ["dystopia", "Utopia & dystopia", "An imagined frightening or oppressive society.", "'1984' is the most famous dystopia."], ["surveillance", "Utopia & dystopia", "Close observation of people, often by the state or companies.", "CCTV surveillance is widespread in British cities."], ["propaganda", "Utopia & dystopia", "Biased information used to promote a political cause.", "The Party in '1984' controls people with propaganda."], ["transparency", "Utopia & dystopia", "Openness; in 'The Circle', the demand that everything be visible to everyone.", "Mae goes transparent and streams her life."], ["privacy", "Utopia & dystopia", "The right to keep personal matters and data to yourself.", "'Privacy is theft' is a Circle slogan."], ["thesis", "Building arguments", "The main claim of an argumentative text.", "State your thesis at the end of the introduction."], ["claim", "Building arguments", "A statement that something is true, which needs support.", "Every claim needs a reason and evidence."], ["evidence", "Building arguments", "Facts, statistics, examples or expert opinions that support a claim.", "Statistics from a reliable source are strong evidence."], ["counterargument", "Building arguments", "An argument that supports the opposite view.", "Address the strongest counterargument."], ["refutation", "Building arguments", "Showing why a counterargument is weak or wrong.", "However, this argument overlooks the costs."], ["concession", "Building arguments", "Accepting part of an opposing view before countering it.", "Admittedly, uniforms are practical; however, …"], ["fallacy", "Fallacies & persuasion", "A mistake in reasoning that makes an argument invalid.", "The slippery slope is a common fallacy."], ["ad hominem", "Fallacies & persuasion", "Attacking the person instead of their argument.", "'You can't talk about climate – you drive a car!'"], ["straw man", "Fallacies & persuasion", "Distorting an opponent's argument to attack it more easily.", "'So you want to ban all cars?'"], ["ethos", "Fallacies & persuasion", "Persuasion through the speaker's credibility.", "'As a nurse, I see this every day.'"], ["pathos", "Fallacies & persuasion", "Persuasion through emotions.", "Images of suffering children appeal to pathos."], ["logos", "Fallacies & persuasion", "Persuasion through logic, facts and figures.", "Statistics appeal to logos."], ["letter to the editor", "Writing tasks", "A letter to a newspaper responding to an article and expressing an opinion.", "Dear Editor, I am writing in response to …"], ["speech", "Writing tasks", "A text written to be delivered to a live audience.", "Ladies and gentlemen, fellow students, …"], ["blog entry", "Writing tasks", "A personal online text with a catchy title, often inviting comments.", "Let me know what you think in the comments!"], ["formal letter / email", "Writing tasks", "A letter to an institution or unknown person in formal register.", "Dear Sir or Madam … Yours faithfully"], ["summary", "Writing tasks", "A short account of the main points of a text in your own words.", "Write it in the present tense without quotations."], ["editorial", "Media texts", "An article expressing the newspaper's own opinion.", "The editorial criticises the new law."], ["column", "Media texts", "A regular opinion piece by the same writer.", "Her weekly column is about youth culture."], ["lead (lede)", "Media texts", "The first paragraph of a news article with the most important facts.", "The lead answers who, what, when, where and why."], ["tabloid", "Media texts", "A newspaper with sensational headlines, short articles and many pictures.", "The Sun is a British tabloid."], ["broadsheet", "Media texts", "A serious newspaper with in-depth reporting.", "The Guardian and The Times are broadsheets."], ["register", "Register", "The level of formality of language chosen for a situation.", "Use a formal register in a letter to a mayor."], ["contraction", "Register", "A short form like don't or it's.", "Avoid contractions in formal texts."], ["phrasal verb", "Register", "A verb + particle with a special meaning, often informal.", "'find out' (informal) – 'discover' (formal)."], ["slang", "Register", "Very informal words used by particular groups.", "'That party was lit.'"], ["false friend", "Register", "A word that looks like a German word but means something different.", "'become' means 'werden', not 'bekommen'."], ["linking word (connective)", "Linking words", "A word that connects ideas and shows their relationship.", "however, therefore, moreover"], ["cohesion", "Linking words", "The way sentences and paragraphs are connected.", "Linking words and pronouns create cohesion."], ["operator", "Operators", "The verb in a task that tells you what to do.", "describe, analyse, assess"], ["AFB (Anforderungsbereich)", "Operators", "Level of demand: I comprehension, II analysis, III evaluation/creative writing.", "'Comment' is an AFB III operator."], ["outline", "Operators", "Give the main features or structure without details.", "Outline the author's main arguments."], ["analyse / examine", "Operators", "Describe and explain certain aspects of a text in detail.", "Analyse how the author convinces the reader."], ["assess / evaluate", "Operators", "Give a well-founded opinion on the value or quality of something.", "Assess the proposal's chances of success."], ["discuss", "Operators", "Give arguments for and against and come to a conclusion.", "Discuss whether social media should be banned for under-16s."], ["comment (on)", "Operators", "State your opinion on an issue and support it with arguments.", "Comment on the author's claim that …"], ["listening comprehension", "Exam", "The first part of the Hamburg English Abitur (30 minutes).", "Operators: answer, choose, complete, match, name, tick."], ["mediation part", "Exam", "The second part of the Hamburg English Abitur (60 minutes): you write an English text based on a German source text.", "Operators: outline, present, summarize, sum up, write (+ text type)."], ["writing task", "Exam", "The main part of the exam: after handing in the mediation, you choose one of two tasks (I or II) and write about a text.", "2027: Task I = USA, Task II = The Individual and Society."], ["comprehension (AFB I)", "Exam", "The first subtask of the writing part: you show that you have understood the text, e.g. by summarizing or outlining it.", "Outline the author's view on social media."], ["analysis (AFB II)", "Exam", "The second subtask: you examine how the text works – structure, language, communicative strategies – and explain their effect.", "Analyse how the author tries to convince the reader."], ["evaluation / creative writing (AFB III)", "Exam", "The third subtask: you give a well-founded opinion or write your own text, e.g. a comment, a speech or a letter to the editor.", "Write a letter to the editor in which you respond to the article."], ["working time", "Exam", "Total time without reading or choosing time: 285 minutes on basic level (gA), 315 minutes on advanced level (eA).", "Listening 30 + mediation 60 + writing 195 (gA) or 225 (eA) minutes."], ["dictionaries", "Exam", "Allowed aids: a monolingual and a bilingual dictionary as well as a German dictionary.", "Check collocations and false friends in your monolingual dictionary."], ["mediation", "Mediation", "Passing on relevant content from German into English for a specific addressee and purpose.", "Write an email to your exchange partner about a German article."], ["addressee", "Mediation", "The person or group a text is written for.", "Your addressee is a British teenager."], ["paraphrase", "Mediation", "Expressing something in other words.", "Paraphrase German terms that have no English equivalent."], ["reporting verb", "Mediation", "A verb used to report what someone says or writes.", "claim, argue, point out, warn"], ["anaphora", "Rhetorical devices", "Repetition of words at the beginning of successive clauses.", "'We shall fight … we shall fight …'"], ["alliteration", "Rhetorical devices", "Repetition of the same first sound in neighbouring words.", "'Big business buys power.'"], ["rhetorical question", "Rhetorical devices", "A question that expects no answer and makes the audience think.", "'Is this the world we want?'"], ["metaphor", "Rhetorical devices", "An implicit comparison without 'like' or 'as'.", "'Social media is a drug.'"], ["simile", "Rhetorical devices", "An explicit comparison with 'like' or 'as'.", "'He fought like a lion.'"], ["hyperbole", "Rhetorical devices", "Deliberate exaggeration.", "'I've told you a million times.'"], ["enumeration", "Rhetorical devices", "A list of words or ideas.", "'Teachers, parents, pupils – everyone is affected.'"], ["antithesis", "Rhetorical devices", "Contrasting ideas placed next to each other.", "'Not because they are easy, but because they are hard.'"], ["euphemism", "Rhetorical devices", "A mild expression instead of an unpleasant one.", "'passed away' instead of 'died'"], ["irony", "Rhetorical devices", "Saying the opposite of what you mean.", "'Great weather!' – during a storm."], ["narrator", "Fiction & film", "The voice that tells a story.", "A first-person narrator tells the story as 'I'."], ["characterisation", "Fiction & film", "How a character is presented: directly or indirectly.", "Indirect: we learn about her through her actions."], ["protagonist", "Fiction & film", "The main character of a story.", "Mae is the protagonist of 'The Circle'."], ["flashback", "Fiction & film", "A scene that goes back to earlier events.", "A flashback reveals his childhood."], ["close-up", "Fiction & film", "A camera shot showing a face or object in detail.", "Close-ups show the character's fear."], ["low-angle shot", "Fiction & film", "Shot from below; the character looks powerful.", "Bailey is filmed from a low angle on stage."], ["diegetic sound", "Fiction & film", "Sound that belongs to the story world.", "The applause in the hall is diegetic."]]</script>
+<script type="application/json" id="lern">[{"bereich": "Systems of government", "tf": "Politics & Government", "cards": [{"id": "l-democracy", "title": "Democracy", "def": "Democracy is a system in which power comes from the people. Citizens decide directly (direct democracy) or elect representatives (representative democracy).", "erk": ["Free and fair elections give citizens a real choice.", "Basic rights such as freedom of speech and of the press allow open debate.", "Separation of powers and the rule of law limit those in power.", "Minority rights protect against the 'tyranny of the majority'."], "bsp": "Germany, the UK and the USA are representative democracies; Switzerland adds many elements of direct democracy.", "merke": "Democracy is more than elections: it needs rights, limits on power and a free public sphere.", "fig": [], "topics": ["pol-forms", "pol-principles"]}, {"id": "l-forms", "title": "Forms of government", "def": "Forms of government describe who holds power and how it is legitimised: one person (monarchy, dictatorship), a few (oligarchy) or the people (democracy).", "erk": ["Monarchy: a king or queen is head of state – absolute or constitutional.", "Republic: the head of state is not a monarch.", "Dictatorship / totalitarianism: power without control; totalitarian states try to control all areas of life.", "Theocracy: power based on religious law."], "bsp": "The UK is a democratic constitutional monarchy; the USA is a democratic presidential republic.", "merke": "Ask: Who rules? How do they get power? What limits it?", "fig": [], "topics": ["pol-forms"]}, {"id": "l-contract", "title": "The social contract", "def": "Social contract theories explain why people accept a state: they give up some freedom in exchange for order and the protection of their rights.", "erk": ["Hobbes (1651): without a state, life is a war of all against all – so a strong ruler is needed.", "Locke (1689): the state must protect natural rights to life, liberty and property; people may resist tyranny.", "Rousseau (1762): legitimate laws express the 'general will' of the people."], "bsp": "Debates about surveillance repeat the old question: how much freedom should we give up for security?", "merke": "Social contract = freedom ↔ protection. The balance is always debated.", "fig": [], "topics": ["pol-theory"]}, {"id": "l-ukus", "title": "UK and US political systems", "def": "The UK is a parliamentary democracy with an uncodified constitution; the USA is a presidential democracy with a written constitution and a strict separation of powers.", "erk": ["UK: the government comes from the majority in the House of Commons; the Prime Minister leads it.", "USA: the President is elected separately (Electoral College) and cannot be removed by a normal vote of Congress.", "UK elections use first-past-the-post; US presidential elections use the Electoral College.", "US courts can strike down laws as unconstitutional."], "bsp": "A UK Prime Minister can lose power if their party removes them; a US President serves a fixed four-year term.", "merke": "UK = fusion of legislative and executive; USA = separation with checks and balances.", "fig": [], "topics": ["pol-uk", "pol-us"]}]}, {"bereich": "Identity & society", "tf": "Society & Models", "cards": [{"id": "l-identity", "title": "Questions of identity", "def": "Identity is the sense of who you are. It combines personal traits with group memberships such as family, culture, religion, gender and peers.", "erk": ["Identity develops, especially in adolescence (Erikson: identity vs. role confusion).", "People have multiple identities that can support or conflict with each other.", "Ambitions are shaped by role models, family expectations and society.", "Obstacles can be internal (fear, low confidence) or external (poverty, discrimination)."], "bsp": "A British-Pakistani teenager may feel torn between her parents' traditions and her friends' lifestyle – a typical Abitur text situation.", "merke": "Identity = personal + social. Ambitions meet obstacles.", "fig": [], "topics": ["soc-id", "soc-ambitions"]}, {"id": "l-conformity", "title": "Conformity vs. individualism", "def": "Conformity means adapting to a group; individualism means following your own way. Every society needs a balance between the two.", "erk": ["Asch (1950s): many people gave wrong answers just to agree with the group.", "Peer pressure and social media can increase conformity (echo chambers).", "Conformity also has benefits: social norms create order and trust.", "Individualism promotes creativity but can weaken community."], "bsp": "Wearing the same trainers as everyone else in class vs. developing your own style.", "merke": "Not 'good vs. bad': ask when conformity helps and when it harms.", "fig": [], "topics": ["soc-conformity"]}, {"id": "l-diversity", "title": "Diversity: chances and challenges", "def": "Diversity means differences in ethnicity, culture, religion, class, gender, age, disability and sexual orientation within a society.", "erk": ["Models: melting pot (merging) vs. salad bowl (mixing but keeping identities).", "Integration ≠ assimilation: integration allows people to keep their culture.", "Chances: perspectives, innovation, economic growth, cultural enrichment.", "Challenges: discrimination, language barriers, social tensions, segregation."], "bsp": "London, where more than 300 languages are spoken, is often named as an example of a 'superdiverse' city.", "merke": "Diversity is a fact – how a society deals with it is a political choice.", "fig": [], "topics": ["soc-div", "soc-divchances"]}, {"id": "l-gender", "title": "Gender issues", "def": "Gender refers to socially shaped roles and identities. Gender issues are about equality, stereotypes, discrimination and gender identity.", "erk": ["Gender stereotypes limit everyone's choices ('Boys don't cry').", "The gender pay gap has many causes: part-time work, job choices, discrimination.", "Movements like #MeToo made sexual harassment visible.", "Laws such as the UK Equality Act 2010 protect against discrimination."], "bsp": "Shared parental leave allows both parents to care for a baby – challenging the 'male breadwinner' model.", "merke": "Equality = equal rights and equal opportunities, not sameness.", "fig": [], "topics": ["soc-gender"]}]}, {"bereich": "Social models & utopias", "tf": "Society & Models", "cards": [{"id": "l-maslow", "title": "Maslow's hierarchy of needs", "def": "Abraham Maslow's model arranges human needs in a pyramid: physiological needs, safety, love and belonging, esteem and self-actualisation.", "erk": ["Basic needs usually have to be met before higher needs matter.", "Belonging links Maslow to questions of identity and peer groups.", "The model is criticised as too rigid and culturally Western."], "bsp": "A refugee first needs shelter and safety before thinking about self-fulfilment through a career.", "merke": "From the base: body – safety – belonging – esteem – self-actualisation.", "fig": [], "topics": ["soc-mod"]}, {"id": "l-dystopia", "title": "Utopia and dystopia", "def": "A utopia is an imagined perfect society; a dystopia is a frightening society that often looks perfect on the surface.", "erk": ["Dystopias exaggerate tendencies of the present to warn readers.", "Typical features: surveillance, propaganda, loss of individuality, control.", "Classics: '1984', 'Brave New World', 'The Handmaid's Tale', 'The Hunger Games'.", "'The Circle' shows a dystopia created not by a state, but by a tech company."], "bsp": "In 'The Circle', the slogans 'Sharing is caring' and 'Privacy is theft' sound positive but justify total control.", "merke": "Dystopias warn: 'This could happen if we are not careful.'", "fig": [], "topics": ["soc-utopia"]}, {"id": "l-privacy", "title": "Privacy and surveillance", "def": "Privacy is the right to control information about yourself. Digital technology makes surveillance by states and companies easier than ever.", "erk": ["Surveillance capitalism: companies collect data to predict and influence behaviour.", "Arguments for surveillance: security, crime prevention, convenience.", "Arguments against: loss of freedom, misuse of data, self-censorship.", "The EU's GDPR (2018) gives people rights over their data."], "bsp": "Free apps often earn money by collecting and selling data about their users.", "merke": "Freedom vs. security – a key conflict for the Abitur topic.", "fig": [], "topics": ["soc-privacy"]}]}, {"bereich": "Argumentation", "tf": "Argumentation", "cards": [{"id": "l-argument", "title": "The structure of an argument", "def": "A convincing argument consists of a claim, a reason and evidence, and it links back to the question.", "erk": ["Claim: state your point clearly in a topic sentence.", "Reason: explain why it is true.", "Evidence: support it with facts, statistics, examples or expert opinion.", "Link: show how it answers the question or supports your thesis."], "bsp": "Schools should start later (claim) because teenagers' body clocks shift (reason); studies link later start times to better attendance (evidence).", "merke": "Claim – Reason – Evidence – Link.", "fig": [], "topics": ["arg-build"]}, {"id": "l-counter", "title": "Counterarguments and refutation", "def": "Strong texts address the other side: they present a counterargument fairly and then refute it.", "erk": ["Concession: 'Admittedly, …' / 'It is true that …'", "Refutation: 'However, this overlooks …' / 'This argument is not convincing because …'", "Block structure: first the other side, then your side (strongest last).", "Ping-pong structure: argument and counterargument alternate."], "bsp": "Admittedly, a ban on phones may reduce distraction. However, it ignores the chance to teach responsible use.", "merke": "Show you know the other side – then show why your side is stronger.", "fig": [], "topics": ["arg-counter"]}, {"id": "l-persuasion", "title": "Persuasion: ethos, pathos, logos", "def": "Aristotle named three ways to persuade: credibility (ethos), emotions (pathos) and logic (logos).", "erk": ["Ethos: the speaker's expertise or character ('As a teacher for 20 years …').", "Pathos: emotional language, stories, images.", "Logos: facts, statistics, logical reasoning.", "Fallacies imitate good arguments: ad hominem, straw man, slippery slope, false dilemma."], "bsp": "A charity advert shows a crying child (pathos), quotes a doctor (ethos) and gives figures (logos).", "merke": "Analyse which appeal a speaker uses – and whether the argument is actually sound.", "fig": [], "topics": ["arg-fallacies"]}]}, {"bereich": "Text types", "tf": "Text Types", "cards": [{"id": "l-letter", "title": "Letter to the editor", "def": "A letter to the editor responds to a newspaper article and gives the writer's opinion to the paper's readers.", "erk": ["Salutation: 'Dear Editor,' or 'Dear Sir or Madam,'", "First sentence: refer to the article (title, date) and state your position.", "Main part: arguments, examples, possibly a counterargument.", "End: a clear conclusion or appeal; 'Yours faithfully', name and town."], "bsp": "Dear Editor, I am writing in response to your article 'Phones out of schools' (3 May). I strongly disagree with …", "merke": "Reference – opinion – arguments – appeal – signature.", "fig": [], "topics": ["txt-write"]}, {"id": "l-speech", "title": "Speech", "def": "A speech is written for listeners. It must be clear, structured and engaging, and it addresses the audience directly.", "erk": ["Opening: greet the audience, introduce yourself and the topic.", "Use rhetorical devices: questions, repetition, tricolon, inclusive 'we'.", "Signpost your structure: 'First of all …', 'My second point is …'.", "Closing: summary and call to action; thank the audience."], "bsp": "Fellow students, how many of you checked your phone this morning before saying hello to anyone?", "merke": "Write for the ear: short sentences, repetition, direct address.", "fig": [], "topics": ["txt-write"]}, {"id": "l-summary", "title": "Summary", "def": "A summary gives the main points of a text briefly and neutrally in your own words.", "erk": ["Introductory sentence: title, author, text type, date, topic.", "Simple present, third person, own words.", "No quotations, no details, no personal opinion.", "Usually about a third of the original length or less."], "bsp": "In the article 'Generation Anxious', published in The Observer in 2025, the author examines why young people feel under pressure.", "merke": "WHAT the text says – short, neutral, present tense.", "fig": [], "topics": ["txt-summary"]}]}, {"bereich": "Language & register", "tf": "Language & Register", "cards": [{"id": "l-register", "title": "Register", "def": "Register is the level of formality you choose. It depends on addressee, purpose and text type.", "erk": ["Formal: full forms, precise vocabulary, no slang (letters to institutions, articles).", "Neutral: most Abitur texts.", "Informal: contractions, phrasal verbs, colloquial phrases (emails to friends, some blogs).", "Mixing registers without reason makes a text sound odd."], "bsp": "Informal: 'Can you send me the info?' – Formal: 'I would be grateful if you could send me further information.'", "merke": "Check your addressee first – then choose your register.", "fig": [], "topics": ["lang-register"]}, {"id": "l-linking", "title": "Linking words", "def": "Linking words show how ideas relate to each other and make your text coherent.", "erk": ["Addition: furthermore, moreover, in addition.", "Contrast: however, nevertheless, whereas, although.", "Cause/effect: therefore, consequently, as a result.", "Example: for instance, such as. Conclusion: all in all, to sum up."], "bsp": "Many teenagers use social media every day. However, few of them know how their data is used. Consequently, …", "merke": "Vary your linking words and use the right one for the logic.", "fig": [], "topics": ["lang-linking"]}, {"id": "l-mistakes", "title": "Typical German mistakes", "def": "Some mistakes come from German: false friends, tenses with since/for and uncountable nouns.", "erk": ["False friends: become ≠ bekommen, actual ≠ aktuell, eventually ≠ eventuell.", "since + point in time, for + period – with the present perfect.", "Uncountable: information, advice, news, evidence (no -s).", "Collocations: make a decision, do research, take part in."], "bsp": "I have been learning English for eight years (not: since eight years).", "merke": "Use your dictionary to check collocations and false friends.", "fig": [], "topics": ["lang-mistakes"]}]}, {"bereich": "Operators & the Abitur", "tf": "Operators & Abitur", "cards": [{"id": "l-operators", "title": "Operators and AFB", "def": "Operators are the verbs in a task. They tell you exactly what to do and belong to one of three levels of demand (Anforderungsbereiche).", "erk": ["AFB I – comprehension: describe, outline, summarize, point out.", "AFB II – analysis: analyse, examine, explain, compare.", "AFB III – evaluation and creative writing: assess, evaluate, comment, discuss, write (+ text type).", "Listening: answer, choose, complete, match, name, tick."], "bsp": "'Discuss whether …' needs both sides and a conclusion; 'comment on …' needs your own justified opinion.", "merke": "Underline the operator first – it decides your whole answer.", "fig": [], "topics": ["ops-1", "ops-2", "ops-3"]}, {"id": "l-abitur", "title": "The Hamburg Abitur", "def": "The written English Abitur in Hamburg consists of listening comprehension, mediation (German → English) and one writing task chosen from two.", "erk": ["Listening: 30 minutes, then the answer sheets are collected.", "Mediation: 60 minutes, German text into an English target text.", "Writing: choose task I or II (2027: USA or The Individual and Society).", "Dictionaries (monolingual and bilingual) are allowed."], "bsp": "The Individual and Society: questions of identity (ambitions and obstacles, conformity vs. individualism) and chances and challenges for society (diversity, gender issues).", "merke": "Know the format – then you can use your time well.", "fig": [], "topics": ["ops-abi"]}]}, {"bereich": "Mediation", "tf": "Mediation", "cards": [{"id": "l-mediation", "title": "Mediation (Sprachmittlung)", "def": "In a mediation you pass on the relevant content of a German text in English to a specific addressee for a specific purpose.", "erk": ["Read the task: Who is the addressee? What is the purpose? Which text type?", "Select only relevant information – no word-for-word translation.", "Explain culture-specific terms (Abitur, Bundestag) briefly.", "Use the conventions and register of the target text type."], "bsp": "Your British exchange partner asks how German schools deal with mobile phones. You write an email using information from a German article.", "merke": "Addressee + purpose decide what goes in.", "fig": [], "topics": ["med-basics", "med-lang"]}]}, {"bereich": "Text analysis", "tf": "Text Analysis", "cards": [{"id": "l-devices", "title": "Analysing rhetorical devices", "def": "Rhetorical devices are language techniques that make a text more persuasive, vivid or memorable.", "erk": ["Name the device, quote it with the line number and explain its effect.", "Repetition (anaphora, tricolon) emphasises and creates rhythm.", "Imagery (metaphor, simile) makes ideas vivid.", "Questions, inclusive 'we' and direct address involve the audience."], "bsp": "The repeated 'we will' (ll. 12–14) stresses the speaker's determination and creates a sense of unity.", "merke": "Device → quote → effect → intention.", "fig": [], "topics": ["ana-rhet"]}, {"id": "l-narrative", "title": "Narrative perspective and characterisation", "def": "The narrator decides what readers know and how they see the characters.", "erk": ["First-person narrator: subjective, limited, close to the 'I'.", "Third-person omniscient: knows everything; limited: follows one character.", "Direct characterisation: the narrator tells us; indirect: we infer from actions and speech.", "Setting and atmosphere support the theme."], "bsp": "A first-person narrator in a story about racism lets readers experience discrimination from the inside.", "merke": "Ask: Who tells? What do we know – and what not?", "fig": [], "topics": ["ana-fiction"]}, {"id": "l-film", "title": "Film analysis", "def": "Films create meaning with camera, sound, lighting and editing as well as with dialogue.", "erk": ["Shot sizes: long shot (setting), medium shot, close-up (emotions).", "Angles: low angle = power, high angle = weakness.", "Sound: diegetic (in the story world) vs. non-diegetic (music, voice-over).", "Lighting and editing create atmosphere and pace."], "bsp": "In 'The Circle', a low-angle shot of Bailey on stage makes him look powerful and almost like a preacher.", "merke": "Technique → effect → meaning.", "fig": [], "topics": ["ana-film"]}]}]</script>
+<script type="application/json" id="gtf">{"Systems of government": "Politics & Government", "Democracy": "Politics & Government", "UK & US politics": "Politics & Government", "Participation": "Politics & Government", "Identity": "Society & Models", "Diversity": "Society & Models", "Gender": "Society & Models", "Social models": "Society & Models", "Utopia & dystopia": "Society & Models", "Building arguments": "Argumentation", "Fallacies & persuasion": "Argumentation", "Writing tasks": "Text Types", "Media texts": "Text Types", "Register": "Language & Register", "Linking words": "Language & Register", "Operators": "Operators & Abitur", "Exam": "Operators & Abitur", "Mediation": "Mediation", "Rhetorical devices": "Text Analysis", "Fiction & film": "Text Analysis"}</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CFG=JSON.parse($('#cfg').textContent||'{}');
+const BUILTIN=JSON.parse($('#builtin').textContent||'[]');
+const GLOSS=JSON.parse($('#gloss').textContent||'[]');
+const KEY='wortwerk.v1';
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>dstr(new Date());
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d+n);return dstr(t)};
+const diffDays=(a,b)=>{const p=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- state ---------- */
+const fresh=()=>({v:1,kz:'',xp:0,streak:0,best:0,last:'',jokers:0,items:{},ach:{},packs:{},course:CFG.courseUrl||'',upload:CFG.uploadUrl||'',courseTitle:CFG.courseTitle||'',sessions:0,perfect:0,correct:0,answered:0,broken:false,lastSync:'',days:{}});
+let S;let storageOk=true;
+function load(){try{const r=localStorage.getItem(KEY);S=r?Object.assign(fresh(),JSON.parse(r)):fresh()}catch(e){storageOk=false;S=fresh()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOk=false}}
+load();
+if(CFG.courseUrl&&!S.course)S.course=CFG.courseUrl;
+const hk=location.hash.match(/^#kurs=(.+)$/);if(hk){try{S.course=decodeURIComponent(hk[1]);save()}catch(e){}history.replaceState(null,'','#heute')}
+
+/* ---------- content ---------- */
+function inWin(c,d){d=d||today();return (!c.from||c.from<=d)&&(!c.to||c.to>=d)}
+function activeIds(){if(S.packCfg&&Object.keys(S.packCfg).length)return Object.keys(S.packCfg).filter(id=>inWin(S.packCfg[id]));if(Array.isArray(S.active))return S.active;if(Array.isArray(CFG.active))return CFG.active;return BUILTIN.filter(p=>p.default!==false).map(p=>p.id)}
+function dailyIds(){const a=activeIds();if(!S.packCfg||!Object.keys(S.packCfg).length)return a;return a.filter(id=>S.packCfg[id].daily!==false)}
+function packs(){const act=new Set(activeIds());const m={};for(const p of BUILTIN)if(act.has(p.id))m[p.id]=p;const cfgOn=S.packCfg&&Object.keys(S.packCfg).length;for(const p of Object.values(S.packs))if((!cfgOn||act.has(p.id))&&(!m[p.id]||(p.updated||'')>=(m[p.id].updated||'')))m[p.id]=p;return Object.values(m)}
+function topics(){const out=[];for(const p of packs())for(const t of p.topics||[])out.push(Object.assign({pack:p.title,packId:p.id},t));return out}
+const TH={grund:.8};
+function mastery(t){const n=t.items.length;if(!n)return 0;let m=0;for(const it of t.items){const s=S.items[it.id];if(s&&s.box>=3)m++}return m/n}
+function seenShare(t){const n=t.items.length;if(!n)return 0;return t.items.filter(i=>S.items[i.id]).length/n}
+function unlocked(t,all){if(!t.requires||!t.requires.length)return true;return t.requires.every(r=>{const q=all.find(x=>x.id===r);return !q||mastery(q)>=TH.grund})}
+function validPack(p){return p&&p.format==='biostreak-pack'&&typeof p.id==='string'&&Array.isArray(p.topics)&&p.topics.every(t=>typeof t.id==='string'&&Array.isArray(t.items))}
+
+/* ---------- ranks & achievements ---------- */
+const RANKS=[["Independent Thinker", 0, "Individual", "Every society starts with individuals – John Locke argued that every person has natural rights to life, liberty and property."], ["Family Diplomat", 150, "Family", "Aristotle called the family the first community – the building block of every larger society."], ["Group Chat Admin", 400, "Peer group", "In Asch's experiments, about three in four people went along with the group at least once. Admins set the tone."], ["Soapbox Speaker", 800, "Neighbourhood", "At Speakers' Corner in Hyde Park, people have stood on boxes to speak their minds since 1872."], ["Community Organiser", 1400, "Community", "The Montgomery bus boycott of 1955–56 showed what an organised community can achieve."], ["Town Hall Debater", 2200, "Local council", "New England town meetings are one of the oldest forms of direct democracy in the USA."], ["Backbencher", 3200, "Parliament", "650 MPs sit in the House of Commons. Backbenchers are MPs without a government post."], ["Head of State", 4500, "Nation", "The US Constitution of 1787 is often called the oldest written national constitution still in use."], ["UN Ambassador", 6000, "United Nations", "The Universal Declaration of Human Rights (1948) has been translated into more than 500 languages."], ["Global Citizen", 8000, "World", "About 8 billion people share one planet – global citizens think beyond borders."]];
+const rankIdx=xp=>{let i=0;RANKS.forEach((r,k)=>{if(xp>=r[1])i=k});return i};
+const ACH=[
+ ['first','First Words','First daily round completed',s=>s.sessions>=1],
+ ['s3','Finding Your Voice','3 days in a row',s=>s.best>=3],
+ ['s7','A Week of Debate','7 days in a row',s=>s.best>=7],
+ ['s14','Two Weeks Strong','14 days in a row',s=>s.best>=14],
+ ['s30','Term Champion','30 days in a row',s=>s.best>=30],
+ ['perf','Flawless','A daily round without mistakes',s=>s.perfect>=1],
+ ['perf5','Precision Writer','5 flawless rounds',s=>s.perfect>=5],
+ ['c100','Hundred Hits','100 correct answers',s=>s.correct>=100],
+ ['c500','Five Hundred Hits','500 correct answers',s=>s.correct>=500],
+ ['m1','First Topic Mastered','One topic mastered (80 %)',()=>topics().some(t=>mastery(t)>=.8)],
+ ['grund','Solid Foundation','All basic topics mastered',()=>{const g=topics().filter(t=>t.level!=='vertief');return g.length>0&&g.every(t=>mastery(t)>=.8)}],
+ ['unlock','Next Level','An advanced topic unlocked',()=>{const a=topics();return a.some(t=>t.level==='vertief'&&unlocked(t,a))}],
+ ['joker','Recess','Earned a joker',s=>s.ach.jokerEarned],
+ ['back','Comeback','Came back after a break',s=>s.ach.comebackFlag],
+ ['early','Early Bird','Daily round before 7:30 am',s=>s.ach.earlyFlag],
+ ['night','Night Owl','Daily round after 9 pm',s=>s.ach.nightFlag],
+ ['sent','Handed In','Saved your progress file',s=>s.ach.sentFlag],
+ ['top','Global Citizen','Highest rank reached',s=>rankIdx(s.xp)===RANKS.length-1],
+ ['game10','Puzzle Solver','10 sorting, gap or matching tasks solved',s=>(s.gameOk||0)>=10],
+ ['sprint','Lightning Sorter','15 hits in the Lightning Sorter',s=>(s.sprintBest||0)>=15],
+ ['lern10','Curious Mind','10 Learn cards opened',s=>Object.keys(s.lern||{}).length>=10]];
+
+const C={g:'var(--leaf)',gb:'var(--leafbg)',a:'var(--amber)',ab:'var(--amberbg)',i:'var(--ink)'};
+function cell(x,y,r,fill=C.gb,st=C.g){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${st}" stroke-width="${Math.max(1.5,r/9)}"/><circle cx="${x+r*.15}" cy="${y-r*.1}" r="${r*.32}" fill="${st}" opacity=".85"/>`}
+function person(x,y,s,fill,st){return `<circle cx="${x}" cy="${y-s*1.25}" r="${s*.55}" fill="${fill}" stroke="${st}" stroke-width="${Math.max(2,s/7)}"/><path d="M${x-s*.95} ${y+s*1.1} q0 -${s*1.5} ${s*.95} -${s*1.5} q${s*.95} 0 ${s*.95} ${s*1.5}z" fill="${fill}" stroke="${st}" stroke-width="${Math.max(2,s/7)}" stroke-linejoin="round"/>`}
+function emblem(i,locked){
+ const g=locked?'var(--lock)':C.g,gb=locked?'var(--line)':C.gb,a=locked?'var(--lock)':C.a,ab=locked?'var(--line)':C.ab,r=locked?'var(--lock)':'#c0392b',rb=locked?'var(--line)':'#f8dcd8',br=locked?'var(--lock)':'#8d5a2b',brb=locked?'var(--line)':'#f1e0cc',t=locked?'var(--lock)':'#2a9d8f',tb=locked?'var(--line)':'#cdeee9';let s='';
+ switch(i){
+ case 0:s=`${person(92,118,34,gb,g)}<circle cx="146" cy="58" r="20" fill="${ab}" stroke="${a}" stroke-width="4"/><path d="M140 72h12M141 78h10" stroke="${a}" stroke-width="3"/><path d="M146 30v-8M120 40l-6-6M172 40l6-6M118 60h-8M174 60h8" stroke="${a}" stroke-width="3" stroke-linecap="round"/><circle cx="124" cy="84" r="5" fill="${ab}" stroke="${a}" stroke-width="2.5"/><circle cx="114" cy="94" r="3" fill="${ab}" stroke="${a}" stroke-width="2"/>`;break;
+ case 1:s=`<path d="M30 98 L100 40 L170 98" fill="none" stroke="${a}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>${person(70,136,24,gb,g)}${person(130,136,24,gb,g)}${person(100,148,15,ab,a)}<path d="M100 66 c-6 -8 -18 -2 -12 8 l12 10 l12 -10 c6 -10 -6 -16 -12 -8z" fill="${r}"/>`;break;
+ case 2:s=`<path d="M28 60 h72 a12 12 0 0 1 12 12 v30 a12 12 0 0 1 -12 12 h-46 l-16 14 v-14 h-10 a12 12 0 0 1 -12 -12 v-30 a12 12 0 0 1 12 -12z" fill="${gb}" stroke="${g}" stroke-width="5" stroke-linejoin="round"/><circle cx="48" cy="87" r="5" fill="${g}"/><circle cx="64" cy="87" r="5" fill="${g}"/><circle cx="80" cy="87" r="5" fill="${g}"/><path d="M172 96 h-70 a12 12 0 0 0 -12 12 v30 a12 12 0 0 0 12 12 h46 l16 14 v-14 h8 a12 12 0 0 0 12 -12 v-30 a12 12 0 0 0 -12 -12z" fill="${ab}" stroke="${a}" stroke-width="5" stroke-linejoin="round"/><path d="M106 122 h52 M106 136 h34" stroke="${a}" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="56" r="16" fill="${r}"/><text x="150" y="62" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" font-family="Lexend,sans-serif">3</text>`;break;
+ case 3:s=`<rect x="52" y="128" width="82" height="44" rx="4" fill="${brb}" stroke="${br}" stroke-width="5"/><path d="M52 150 h82 M78 128 v44 M108 128 v44" stroke="${br}" stroke-width="3"/>${person(93,104,22,gb,g)}<path d="M114 74 l22 -8" stroke="${g}" stroke-width="6" stroke-linecap="round"/><path d="M146 56 q12 12 0 26 M156 46 q22 22 0 46 M166 36 q32 32 0 66" fill="none" stroke="${a}" stroke-width="5" stroke-linecap="round"/>`;break;
+ case 4:s=[[46,40],[100,30],[154,40]].map(([x,w])=>`<path d="M${x-26} 150 v-38 l26 -22 l26 22 v38z" fill="${gb}" stroke="${g}" stroke-width="5" stroke-linejoin="round"/><rect x="${x-8}" y="128" width="16" height="22" fill="${g}" opacity=".7"/>`).join('')+`<path d="M24 156 h152" stroke="${g}" stroke-width="5" stroke-linecap="round"/><path d="M100 70 c-10 -14 -32 -4 -22 14 l22 18 l22 -18 c10 -18 -12 -28 -22 -14z" fill="${r}" stroke="${r}" stroke-width="2"/><path d="M58 70 q42 -40 84 0" fill="none" stroke="${a}" stroke-width="4" stroke-dasharray="6 7" stroke-linecap="round"/>`;break;
+ case 5:s=`<path d="M36 84 L100 46 L164 84z" fill="${ab}" stroke="${a}" stroke-width="5" stroke-linejoin="round"/><circle cx="100" cy="70" r="9" fill="#fff" stroke="${a}" stroke-width="3"/><path d="M100 64v6l4 3" stroke="${a}" stroke-width="2.5" fill="none"/><rect x="40" y="84" width="120" height="10" fill="${gb}" stroke="${g}" stroke-width="4"/>`+[56,80,104,128,148].map(x=>`<rect x="${x-6}" y="96" width="12" height="52" fill="${gb}" stroke="${g}" stroke-width="3.5"/>`).join('')+`<rect x="32" y="148" width="136" height="10" fill="${gb}" stroke="${g}" stroke-width="4"/><rect x="24" y="158" width="152" height="10" fill="${gb}" stroke="${g}" stroke-width="4"/>`;break;
+ case 6:s=[[70,7],[52,9],[34,11]].map(([rad,n],k)=>Array.from({length:n},(_,j)=>{const an=Math.PI*(j/(n-1));return `<circle cx="${(100-Math.cos(an)*rad).toFixed(1)}" cy="${(140-Math.sin(an)*rad).toFixed(1)}" r="7" fill="${(j+k)%3===0?ab:gb}" stroke="${(j+k)%3===0?a:g}" stroke-width="3"/>`}).join('')).join('')+`<rect x="84" y="128" width="32" height="30" rx="4" fill="${brb}" stroke="${br}" stroke-width="4"/><path d="M92 128 v-10 h16 v10" fill="none" stroke="${br}" stroke-width="4"/><path d="M24 164 h152" stroke="${g}" stroke-width="5" stroke-linecap="round"/>`;break;
+ case 7:s=`<path d="M58 36 v136" stroke="${br}" stroke-width="7" stroke-linecap="round"/><path d="M62 42 q30 -14 56 0 t52 0 v62 q-26 14 -52 0 t-56 0z" fill="${gb}" stroke="${g}" stroke-width="5" stroke-linejoin="round"/><path d="M112 58 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1z" fill="${a}"/><rect x="104" y="128" width="62" height="40" rx="6" fill="${ab}" stroke="${a}" stroke-width="4"/><path d="M114 140 h42 M114 150 h42 M114 160 h26" stroke="${a}" stroke-width="3"/>`;break;
+ case 8:s=`<circle cx="100" cy="94" r="44" fill="${tb}" stroke="${t}" stroke-width="5"/><ellipse cx="100" cy="94" rx="20" ry="44" fill="none" stroke="${t}" stroke-width="3"/><path d="M56 94 h88 M64 70 h72 M64 118 h72" stroke="${t}" stroke-width="3"/>`+[-1,1].map(d=>`<path d="M${100+d*56} 150 q${-d*-26} -40 ${d*4} -96" fill="none" stroke="${g}" stroke-width="4"/>`+[0,1,2,3,4].map(k=>{const y=142-k*20,x=100+d*(58+[2,8,10,8,2][k]-4);return `<ellipse cx="${x}" cy="${y}" rx="11" ry="5" transform="rotate(${d*-50} ${x} ${y})" fill="${gb}" stroke="${g}" stroke-width="2.5"/>`}).join('')).join('')+`<path d="M86 160 q14 10 28 0" fill="none" stroke="${g}" stroke-width="4" stroke-linecap="round"/>`;break;
+ default:s=`<circle cx="100" cy="100" r="54" fill="${tb}" stroke="${t}" stroke-width="5"/><path d="M68 84 q20 -18 40 -6 q10 18 -6 26 q-20 4 -22 24 q-18 -10 -12 -44Z M114 118 q18 -8 30 4 q-2 18 -20 26 q-14 -12 -10 -30Z" fill="${gb}" stroke="${g}" stroke-width="3"/>`+[0,1,2,3,4,5].map(k=>{const an=k*Math.PI/3-Math.PI/2,x=100+Math.cos(an)*80,y=100+Math.sin(an)*80;return `<circle cx="${x.toFixed(1)}" cy="${(y-6).toFixed(1)}" r="7" fill="${k%2?ab:gb}" stroke="${k%2?a:g}" stroke-width="3"/><path d="M${(x-10).toFixed(1)} ${(y+12).toFixed(1)} q10 -14 20 0" fill="${k%2?ab:gb}" stroke="${k%2?a:g}" stroke-width="3"/>`}).join('')}
+ return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(RANKS[i][0])}">${s}</svg>`}
+
+function emblemRing(i,frac){const r=92,c=2*Math.PI*r;return emblem(i).replace('<svg viewBox="0 0 200 200"',`<svg viewBox="0 0 200 200"`).replace('</svg>',`<circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--amber)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*frac} ${c}" transform="rotate(-90 100 100)"/></svg>`)}
+const BADGE={first:['#1f4e9a','chat'],s3:['#d9820b','flame','3'],s7:['#d9820b','flame','7'],s14:['#c2410c','flame','14'],s30:['#b3261e','flame','30'],perf:['#7b3fa0','star'],perf5:['#7b3fa0','star','5'],c100:['#1565c0','target','100'],c500:['#0d47a1','target','500'],m1:['#1f4e9a','check'],grund:['#16386f','columns'],unlock:['#00796b','key'],joker:['#5d6c60','moon2'],back:['#00796b','back'],early:['#e09a00','sun'],night:['#283593','moon'],sent:['#1565c0','up'],top:['#0277bd','globe'],sim5:['#00838f','flask'],lab10:['#6a1b9a','pin'],game10:['#ad1457','grid'],sprint:['#e65100','bolt'],lern10:['#1f4e9a','book']};
+function sym(k){switch(k){
+ case 'chat':return '<path d="M16 18h32a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H30l-9 8v-8h-5a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4z" fill="#fff"/><circle cx="24" cy="30" r="2.6" fill="currentColor"/><circle cx="32" cy="30" r="2.6" fill="currentColor"/><circle cx="40" cy="30" r="2.6" fill="currentColor"/>';
+ case 'check':return '<path d="M18 33l9 9 19-20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+ case 'columns':return '<path d="M14 26L32 15l18 11z" fill="#fff"/><rect x="18" y="28" width="5" height="16" fill="#fff"/><rect x="29.5" y="28" width="5" height="16" fill="#fff"/><rect x="41" y="28" width="5" height="16" fill="#fff"/><rect x="14" y="46" width="36" height="4" fill="#fff"/>';
+ case 'cell':return '<circle cx="32" cy="32" r="13" fill="none" stroke="#fff" stroke-width="4"/><circle cx="35" cy="30" r="5" fill="#fff"/>';
+ case 'flame':return '<path d="M32 13c3 7 11 11 11 21a11 11 0 0 1-22 0c0-6 3-8 5-11 1 4 2 5 4 6-1-6 0-11 2-16z" fill="#fff"/>';
+ case 'star':return '<path d="M32 14l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#fff"/>';
+ case 'target':return '<circle cx="32" cy="32" r="15" fill="none" stroke="#fff" stroke-width="3"/><circle cx="32" cy="32" r="8" fill="none" stroke="#fff" stroke-width="3"/><circle cx="32" cy="32" r="2.5" fill="#fff"/>';
+ case 'leaf':return '<path d="M20 44C20 26 32 18 46 18c0 16-10 26-26 26z" fill="#fff"/><path d="M20 44l16-16" stroke="currentColor" stroke-width="2"/>';
+ case 'tree':return '<path d="M32 14l12 16h-7l9 12H18l9-12h-7z" fill="#fff"/><rect x="29" y="42" width="6" height="8" fill="#fff"/>';
+ case 'key':return '<circle cx="24" cy="32" r="8" fill="none" stroke="#fff" stroke-width="4"/><path d="M32 32h16M42 32v6M47 32v5" stroke="#fff" stroke-width="4"/>';
+ case 'moon2':return '<path d="M38 16a16 16 0 1 0 10 26 13 13 0 0 1-10-26z" fill="#fff"/><path d="M40 22h6l-6 7h6" stroke="#fff" stroke-width="2" fill="none"/>';
+ case 'back':return '<path d="M22 26a12 12 0 1 1 2 14" fill="none" stroke="#fff" stroke-width="4"/><path d="M14 22l8 6 4-9z" fill="#fff"/>';
+ case 'sun':return '<circle cx="32" cy="36" r="9" fill="#fff"/><path d="M32 18v6M18 36h-4M50 36h-4M22 26l-3-3M42 26l3-3M14 46h36" stroke="#fff" stroke-width="3"/>';
+ case 'moon':return '<path d="M36 14a18 18 0 1 0 14 28 15 15 0 0 1-14-28z" fill="#fff"/>';
+ case 'flask':return '<path d="M27 14h10M29 14v12L18 46a3 3 0 0 0 3 4h22a3 3 0 0 0 3-4L35 26V14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 40h20l3 6H19z" fill="#fff"/>';
+ case 'pin':return '<circle cx="32" cy="26" r="9" fill="#fff"/><path d="M32 35v15" stroke="#fff" stroke-width="4"/>';
+ case 'grid':return '<rect x="16" y="16" width="13" height="13" rx="3" fill="#fff"/><rect x="35" y="16" width="13" height="13" rx="3" fill="#fff" opacity=".7"/><rect x="16" y="35" width="13" height="13" rx="3" fill="#fff" opacity=".7"/><rect x="35" y="35" width="13" height="13" rx="3" fill="#fff"/>';
+ case 'bolt':return '<path d="M35 12L20 36h11l-3 16 16-25H33z" fill="#fff"/>';
+ case 'book':return '<path d="M16 18h12a4 4 0 0 1 4 4v26a4 4 0 0 0-4-4H16zM48 18H36a4 4 0 0 0-4 4v26a4 4 0 0 1 4-4h12z" fill="#fff"/>';
+ case 'up':return '<path d="M32 16l11 12h-7v12h-8V28h-7z" fill="#fff"/><path d="M18 46h28" stroke="#fff" stroke-width="4"/>';
+ default:return '<circle cx="32" cy="32" r="15" fill="none" stroke="#fff" stroke-width="3"/><path d="M17 32h30M32 17c-6 8-6 22 0 30M32 17c6 8 6 22 0 30" fill="none" stroke="#fff" stroke-width="2.5"/>'}}
+function badge(id,on,size=54){const b=BADGE[id]||['#2e7d32','star'];const col=on?b[0]:'var(--lock)';
+ return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true" style="color:${col}"><circle cx="32" cy="32" r="29" fill="${col}"/><circle cx="32" cy="32" r="29" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>${sym(b[1])}${b[2]?`<rect x="${b[2].length>2?38:42}" y="44" width="${b[2].length>2?24:18}" height="16" rx="8" fill="#fff"/><text x="${b[2].length>2?50:51}" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="${col}" font-family="Lexend,sans-serif">${b[2]}</text>`:''}</svg>`}
+function flameSvg(on){return `<svg viewBox="0 0 46 52" aria-hidden="true"><path d="M23 2c4 9 16 15 16 29a16 16 0 0 1-32 0c0-8 4-12 7-16 1 6 3 8 6 9-2-8 0-15 3-22z" fill="${on?'var(--amber)':'none'}" stroke="var(--amber)" stroke-width="2.5"/>${on?'<path d="M23 26c3 4 8 8 8 13a8 8 0 0 1-16 0c0-4 3-7 8-13z" fill="#ffd27a" opacity=".9"/>':''}</svg>`}
+
+/* ---------- streak ---------- */
+function checkStreak(){if(!S.last)return;const gap=diffDays(S.last,today());if(gap<=1)return;const missed=gap-1;
+ if(S.streak>0&&S.jokers>=missed){S.jokers-=missed;for(let k=1;k<=missed;k++)S.days[addDays(S.last,k)]='joker';S.last=addDays(today(),-1);toast('Joker used',`You took a break of ${missed} day${missed>1?'s':''}. Your streak is safe thanks to your joker.`)}
+ else if(S.streak>0){S.streak=0;S.broken=true}save()}
+
+/* ---------- views ---------- */
+const VIEWS=['heute','themen','lernen','fertig','glossar','erfolge','ich','lehrkraft'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'heute';VIEWS.forEach(x=>$('#'+x).classList.toggle('on',x===v));document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));render();scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+function render(){
+ const ri=rankIdx(S.xp),nx=RANKS[ri+1],cur=RANKS[ri];const frac=nx?(S.xp-cur[1])/(nx[1]-cur[1]):1;
+ $('#emblem').innerHTML=emblemRing(ri,frac);$('#hT').textContent=cur[0];$('#rankChip').textContent=`Rank ${ri+1} of ${RANKS.length} · ${cur[2]}`;$('#rankFact').textContent=cur[3];
+ $('#xpBar').style.width=(frac*100)+'%';$('#xpTxt').textContent=nx?`${S.xp} XP · ${nx[1]-S.xp} XP to go until ${nx[0]}`:`${S.xp} XP · highest rank reached`;
+ $('#jokers').textContent=S.jokers?`${S.jokers} of 2`:'none';$('#bestTxt').textContent=`${S.best} ${S.best===1?'day':'days'}`;
+ const dn=S.last===today();$('#todayTxt').textContent=dn?'done':'open';
+ $('#tbFlame').innerHTML=`<span class="fl ${dn?'on':'off'}">${flameSvg(dn)}<b>${S.streak}</b></span><span class="tb-fl-t"><b>${S.streak===1?'day':'days'}</b><small>${dn?'done today':'still open today'}</small></span>`;
+ $('#tbFlame').setAttribute('aria-label',`Streak: ${S.streak} days, today ${dn?'done':'still open'}`);
+ $('#tbRank').innerHTML=`${emblem(ri).replace('<svg ','<svg width="40" height="40" ')}<span><b>${esc(cur[0])}</b><small>${S.xp} XP</small></span>`;
+ const gotA=ACH.filter(a=>S.ach[a[0]]).sort((x,y)=>(S.ach[y[0]]>S.ach[x[0]]?1:-1));
+ $('#tbAch').innerHTML=(gotA.length?gotA.slice(0,3).map(a=>badge(a[0],true,30)).join(''):badge('first',false,30))+`<span class="n">${gotA.length}/${ACH.length}</span>`;
+ // Abgeschlossen
+ const doneT=topics().filter(t=>mastery(t)>=.8);
+ $('#doneList').innerHTML=doneT.length?doneT.map(t=>`<details class="card dn"><summary>${badge('m1',true,40)}<div style="flex:1"><span class="lv">${esc(t.pack)} · ${t.level==='vertief'?'Advanced':'Basics'}</span><h3>${esc(t.title)}</h3><span class="muted">${Math.round(mastery(t)*100)} % mastered · ${t.items.length} tasks</span></div></summary>`+t.items.map(it=>`<div class="qa"><p><b>${esc(it.q)}</b></p>${itemAnswerHtml(it)}<p class="muted">${esc(it.e||'')}</p></div>`).join('')+`<button class="btn ghost" type="button" data-practice="${esc(t.id)}" style="margin-top:8px">Practise again</button>${(t.links||[]).filter(l=>/^https:\/\//.test(l.url)).length?`<div class="links">${t.links.filter(l=>/^https:\/\//.test(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)} ↗</a>`).join('')}</div>`:''}</details>`).join(''):'<div class="card" style="margin-top:12px"><h3>Nothing completed yet</h3><p class="muted" style="margin-top:6px">As soon as you have mastered a topic to 80 %, it appears here. Do your daily round every day – after a few days your first topic will be here.</p></div>';
+ renderGloss();renderLern();sprintInfo();
+ $('#hello').textContent=(S.kz?`Hi ${S.kz}`:'Hi')+(S.courseTitle?` · ${S.courseTitle}`:'');
+ const done=S.last===today();
+ $('#dayT').textContent=done?'Daily round done':'Your daily round';
+ $('#dayTxt').textContent=done?'See you tomorrow. You can keep practising under “Topics” (half XP).':'10 questions: reviews that are due first, then new questions from your unlocked topics.';
+ $('#startDay').textContent=done?'One more round (bonus)':'Start daily round';
+ const all=topics();const nextV=all.find(t=>t.level==='vertief'&&!unlocked(t,all));
+ const weak=all.filter(t=>unlocked(t,all)).sort((a,b)=>mastery(a)-mastery(b))[0];
+ let hint='';if(nextV){const req=nextV.requires.map(r=>all.find(x=>x.id===r)).filter(Boolean);hint=`<div class="next"><b>Next unlock: ${esc(nextV.title)}</b><br><span class="muted">You need: ${req.map(q=>`${esc(q.title)} ${Math.round(mastery(q)*100)} %`).join(' · ')} (goal 80 %)</span></div>`}
+ else if(weak)hint=`<div class="next"><b>Tip:</b> <span class="muted">Your weakest topic right now is “${esc(weak.title)}”.</span></div>`;
+ $('#nextHint').innerHTML=hint;
+ $('#syncTxt').textContent=(storageOk?'':'Warning: this browser does not save your progress (private mode?). ')+(S.lastSync?`Content last updated: ${S.lastSync}`:'');
+ // topics
+ $('#topicList').innerHTML=packs().map(p=>`<h2 style="margin-top:18px">${esc(p.title)}</h2>`+p.topics.map(t=>{const lk=!unlocked(t,all),m=mastery(t);return `<div class="card tp ${lk?'locked':''}"><div class="tpl"><div><span class="lv">${t.level==='vertief'?'Advanced':'Basics'} · ${t.items.length} tasks${t.items.some(i=>TY[i.t])?' · interactive':''}</span><h3>${esc(t.title)}</h3></div>${lk?'<span class="chip" style="background:var(--line);color:var(--soft)">locked</span>':m>=.8?'<span class="chip amber">mastered</span>':''}</div><div class="bar"><i style="width:${m*100}%"></i></div><p class="muted" style="margin-top:6px">${Math.round(m*100)} % mastered · ${Math.round(seenShare(t)*100)} % seen${lk?` · unlocks at 80 % in: ${t.requires.map(r=>esc((all.find(x=>x.id===r)||{title:r}).title)).join(', ')}`:''}</p>${lk?'':`<button class="btn ghost" type="button" data-practice="${esc(t.id)}">Practise</button>`}${!lk&&m>=.8&&t.links&&t.links.length?`<div class="links">${t.links.filter(l=>/^https:\/\//.test(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)} ↗</a>`).join('')}</div>`:''}</div>`}).join('')).join('');
+ // achievements
+ const got=ACH.filter(a=>S.ach[a[0]]);$('#achCount').textContent=`${got.length} of ${ACH.length} unlocked`;
+ $('#achList').innerHTML=ACH.map(a=>{const on=S.ach[a[0]];return `<div class="ac ${on?'':'off'}">${badge(a[0],!!on)}<b>${esc(a[1])}</b><span>${esc(a[2])}${on?` · ${esc(on)}`:''}</span></div>`}).join('');
+ $('#ladder').innerHTML=RANKS.map((r,i)=>`<div class="ld ${i>ri?'off':''}">${emblem(i,i>ri)}<div><b>${esc(r[0])}</b> <span class="muted">· ${esc(r[2])}</span><div class="muted">from ${r[1]} XP${i===ri?' · your rank':''}</div>${i<=ri?`<div style="font-size:13px;font-style:italic;margin-top:2px">${esc(r[3])}</div>`:''}</div></div>`).join('');
+ // ich
+ $('#kz').value=S.kz;$('#courseIn').value=S.course;{const rows=standRows(topics());$('#myStand').innerHTML=rows.length?`<table><thead><tr><th>Topic</th><th>seen</th><th>mastered</th><th>hit rate</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.thema)}</td><td class="n">${r.bearbeitet} %</td><td class="n">${r.gemeistert} %</td><td class="n">${r.trefferquote==null?'–':r.trefferquote+' %'}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">No topics yet.</p>'}
+ if(!/^https:\/\//.test(upURL()))$('#upTxt').textContent='Handing in has not been set up yet. Ask your teacher.';
+ $('#upTxt').textContent=/^https:\/\//.test(upURL())?'':'Handing in has not been set up yet. Ask your teacher.';
+ const ps=packs();$('#packTxt').textContent=`${ps.length} active packs · ${all.length} topics · ${all.reduce((n,t)=>n+t.items.length,0)} tasks`;
+}
+
+/* ---------- glossary ---------- */
+const GTF=JSON.parse($('#gtf').textContent||'{}');const gtf=t=>GTF[t]||'Society & Models';const TFS=["Politics & Government", "Society & Models", "Argumentation", "Text Types", "Language & Register", "Operators & Abitur", "Mediation", "Text Analysis"];
+const GTOP=[...new Set(GLOSS.map(g=>g[1]))];let gSel='All';
+$('#gCat').innerHTML=['All',...TFS.filter(t=>GLOSS.some(g=>gtf(g[1])===t))].map(c=>`<button class="gc" type="button" data-g="${esc(c)}" aria-pressed="${c==='All'}">${esc(c)}</button>`).join('');
+$('#gCat').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;gSel=b.dataset.g;$('#gCat').querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderGloss()});
+$('#gq').addEventListener('input',renderGloss);
+function renderGloss(){const q=$('#gq').value.trim().toLowerCase();const f=GLOSS.filter(g=>(gSel==='All'||gtf(g[1])===gSel)&&(!q||(g[0]+' '+g[2]+' '+g[3]).toLowerCase().includes(q)));
+ $('#gCount').textContent=`${GLOSS.length} key terms for the English Abitur, sorted by category and topic.`+(q||gSel!=='All'?` Found: ${f.length}.`:'');
+ $('#gList').innerHTML=f.length?GTOP.filter(t=>f.some(g=>g[1]===t)).map(t=>`<div class="gt"><h2>${esc(t)}</h2>${f.filter(g=>g[1]===t).sort((a,b)=>a[0].localeCompare(b[0],'en')).map(g=>`<div class="ge"><b>${esc(g[0])}</b><p>${esc(g[2])}</p>${g[3]?`<p class="ex">Example: ${esc(g[3])}</p>`:''}</div>`).join('')}</div>`).join(''):'<p class="muted" style="margin-top:12px">No term found.</p>'}
+
+/* ---------- session ---------- */
+let Q=null;
+const INT=[0,1,2,4,8,16];
+function buildDaily(){const dI=new Set(dailyIds());const all=topics().filter((t,_,a)=>dI.has(t.packId)&&unlocked(t,a));const items=[];for(const t of all)for(const it of t.items)items.push({it,t});
+ const td=today();const due=items.filter(x=>{const s=S.items[x.it.id];return s&&s.due<=td}).sort((a,b)=>S.items[a.it.id].box-S.items[b.it.id].box);
+ const neu=[];const byT={};for(const x of items)if(!S.items[x.it.id])(byT[x.t.id]=byT[x.t.id]||[]).push(x);
+ const tids=shuffle(Object.keys(byT));let k=0;while(neu.length<10&&tids.some(id=>byT[id].length)){const id=tids[k++%tids.length];if(byT[id].length)neu.push(byT[id].shift())}
+ let pick=due.slice(0,7);pick=pick.concat(neu.slice(0,10-pick.length));
+ if(pick.length<10){const rest=shuffle(items.filter(x=>!pick.includes(x)));pick=pick.concat(rest.slice(0,10-pick.length))}
+ return shuffle(pick)}
+function startSession(list,mode){if(!list.length){toast('No questions','There are no questions in your unlocked topics yet.');return}
+ Q={list:list.map(x=>({...x,res:null,retry:false})),i:0,mode,xp:0,wrong:0,answered:false,sel:null,order:null};$('#quiz').classList.add('on');showQ()}
+function cur(){return Q.list[Q.i]}
+function showQ(){const x=cur(),it=x.it;Q.answered=false;Q.sel=null;
+ $('#dots').innerHTML=Q.list.map((y,k)=>`<i class="${k===Q.i?'cur':y.res===true?'ok':y.res===false?'no':''}"></i>`).join('');
+ $('#qXp').textContent='+'+Q.xp+' XP';$('#qTopic').textContent=x.t.title+(x.retry?' · second try':'');
+ $('#qq').textContent=it.q;$('#qFb').innerHTML='';$('#qGo').textContent='Check';$('#qGo').disabled=true;stopSim();x.pl=null;
+ $('#qType').textContent=TYPENAME[it.t]||'';$('#qType').hidden=!TYPENAME[it.t];
+ const fig=it.fig&&!TY[it.t]?`<div class="qfig">${figSvg(it.fig,{pins:it.mark?[{id:it.mark,lab:'X'}]:[]})}</div>`:'';
+ if(TY[it.t]){TY[it.t].show(x)}
+ else if(it.t==='mc'){x.perm=x.perm||shuffle(it.o.map((_,k)=>k));$('#qBody').innerHTML=fig+x.perm.map(k=>`<button class="opt" type="button" data-o="${k}">${esc(it.o[k])}</button>`).join('')}
+ else if(it.t==='tf'){$('#qBody').innerHTML=fig+`<div class="grid2"><button class="opt" type="button" data-o="1">True</button><button class="opt" type="button" data-o="0">False</button></div>`}
+ else{Q.order=shuffle(it.o.map((_,k)=>k));if(Q.order.every((v,k)=>v===k))Q.order.reverse();drawOrder();$('#qGo').disabled=false}}
+function drawOrder(){const it=cur().it;$('#qBody').innerHTML=Q.order.map((k,p)=>`<div class="ord"><button type="button" data-up="${p}" aria-label="move up" ${p===0?'disabled':''}>↑</button><button type="button" data-dn="${p}" aria-label="move down" ${p===Q.order.length-1?'disabled':''}>↓</button><span>${esc(it.o[k])}</span></div>`).join('')}
+$('#qBody').addEventListener('click',e=>{if(Q.answered)return;const o=e.target.closest('[data-o]');if(o){Q.sel=+o.dataset.o;document.querySelectorAll('#qBody .opt').forEach(b=>b.classList.toggle('sel',b===o));$('#qGo').disabled=false;return}
+ const u=e.target.closest('[data-up]'),d=e.target.closest('[data-dn]');if(u||d){const p=+(u||d).dataset[u?'up':'dn'],q=u?p-1:p+1;[Q.order[p],Q.order[q]]=[Q.order[q],Q.order[p]];drawOrder()}});
+function check(){const x=cur(),it=x.it;let ok;
+ const T=TY[it.t];
+ if(T)ok=T.check(x);else if(it.t==='mc')ok=Q.sel===it.a;else if(it.t==='tf')ok=(Q.sel===1)===it.a;else ok=Q.order.every((v,k)=>v===k);
+ Q.answered=true;
+ if(T){if(T.draw)T.draw(x)}
+ else if(it.t!=='order')document.querySelectorAll('#qBody .opt').forEach(b=>{const v=+b.dataset.o;const right=it.t==='mc'?v===it.a:(v===1)===it.a;if(right)b.classList.add('ok');else if(v===Q.sel)b.classList.add('no')});
+ const right=T?(it.t==='sim'&&!it.goal?it.o[it.a]:''):it.t==='mc'?it.o[it.a]:it.t==='tf'?(it.a?'True':'False'):it.o.map((s,k)=>`${k+1}. ${s}`).join(' → ');
+ const miss=it.t==='sim'&&it.goal?' <span>The goal has not been reached yet.</span>':T&&!right?' <span>The corrections are shown above.</span>':` <span>Correct answer: ${esc(right)}</span>`;
+ $('#qFb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Correct!':'Not quite.'}</b>${ok?'':miss}<p style="margin:6px 0 0">${esc(it.e||'')}</p></div>`;
+ if(ok&&it.t==='sim')S.simOk=(S.simOk||0)+1;if(ok&&it.t==='label')S.labOk=(S.labOk||0)+1;if(ok&&TY[it.t]&&it.t!=='sim'&&it.t!=='label')S.gameOk=(S.gameOk||0)+1;
+ if(!x.retry){S.answered++;const s=S.items[it.id]||{box:0,due:today(),r:0,w:0};
+  if(ok){s.box=Math.min(5,s.box+1);s.r++;S.correct++;Q.xp+=Q.mode==='free'?5:10}else{s.box=1;s.w++;Q.wrong++;Q.list.push({...x,res:null,retry:true,perm:null})}
+  s.due=addDays(today(),INT[s.box]);S.items[it.id]=s}
+ x.res=ok;$('#qGo').textContent=Q.i<Q.list.length-1?'Next':'Finish';$('#qGo').disabled=false;save();
+ $('#dots').innerHTML=Q.list.map((y,k)=>`<i class="${y.res===true?'ok':y.res===false?'no':k===Q.i?'cur':''}"></i>`).join('');$('#qXp').textContent='+'+Q.xp+' XP'}
+$('#qGo').onclick=()=>{if(!Q)return;if(!Q.answered){check();return}if(Q.i<Q.list.length-1){Q.i++;showQ()}else finish()};
+$('#qClose').onclick=()=>{stopSim();Q=null;$('#quiz').classList.remove('on');render()};
+function finish(){stopSim();const before=rankIdx(S.xp);const allM=topics().map(t=>[t.id,mastery(t)]);let bonus=0,lines=[];
+ const daily=Q.mode==='daily'&&S.last!==today();
+ if(daily){const h=new Date().getHours(),mi=new Date().getMinutes();
+  if(S.broken){S.ach.comebackFlag=true;S.broken=false}
+  S.streak=(S.last&&diffDays(S.last,today())===1)?S.streak+1:1;S.last=today();S.best=Math.max(S.best,S.streak);S.sessions++;S.days[today()]='done';
+  bonus+=20;lines.push('Daily round +20');const sb=Math.min(S.streak,10)*2;bonus+=sb;lines.push(`Streak bonus +${sb}`);
+  if(Q.wrong===0){S.perfect++;bonus+=30;lines.push('Flawless +30')}
+  if(S.streak%7===0&&S.jokers<2){S.jokers++;S.ach.jokerEarned=true;lines.push('Joker earned')}
+  if(h<7||(h===7&&mi<30))S.ach.earlyFlag=true;if(h>=21)S.ach.nightFlag=true}
+ S.xp+=Q.xp+bonus;const newA=[];for(const a of ACH)if(!S.ach[a[0]]&&a[3](S)){S.ach[a[0]]=today();newA.push(a[1])}
+ const after=rankIdx(S.xp);save();
+ const all=topics();const newly=all.filter(t=>{const b=allM.find(m=>m[0]===t.id);return b&&b[1]<.8&&mastery(t)>=.8});
+ const opened=all.filter(t=>t.level==='vertief'&&unlocked(t,all)&&newly.some(n=>t.requires.includes(n.id)));
+ Q=null;$('#quiz').classList.remove('on');
+ let h=`<h2>${daily?'Daily round done!':'Round finished'}</h2>`;
+ if(after>before)h+=`<div style="max-width:160px;margin:10px auto">${emblem(after)}</div><p><b>New rank: ${esc(RANKS[after][0])}</b><br><span class="muted">${esc(RANKS[after][2])}</span></p><p style="font-size:14px;font-style:italic">${esc(RANKS[after][3])}</p>`;
+ h+=`<p class="muted">${lines.map(esc).join(' · ')}</p><p style="font-size:22px;font-weight:600;color:var(--amber)">+${S.xp-xpBefore} XP</p>`;
+ if(daily)h+=`<p><b>${S.streak} ${S.streak===1?'day':'days'} in a row</b></p>`;
+ if(newA.length)h+=`<p><b>New achievements:</b> ${newA.map(esc).join(', ')}</p>`;
+ for(const t of newly){h+=`<div class="next" style="text-align:left"><b>“${esc(t.title)}” mastered!</b>`;const op=opened.filter(o=>o.requires.includes(t.id));if(op.length)h+=`<br>Unlocked: ${op.map(o=>esc(o.title)).join(', ')}`;const ls=(t.links||[]).filter(l=>/^https:\/\//.test(l.url));if(ls.length)h+=`<div class="links">${ls.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)} ↗</a>`).join('')}</div>`;h+='</div>'}
+ h+=`<button class="btn wide" type="button" data-close style="margin-top:14px">Continue</button>`;showModal(h);render()}
+let xpBefore=0;
+$('#startDay').onclick=()=>{xpBefore=S.xp;startSession(buildDaily(),S.last===today()?'free':'daily')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-practice]');if(!b)return;const t=topics().find(x=>x.id===b.dataset.practice);if(!t)return;xpBefore=S.xp;
+ const its=t.items.map(it=>({it,t}));const td=today();const sorted=shuffle(its).sort((a,b)=>{const sa=S.items[a.it.id],sb=S.items[b.it.id];return (sa?sa.box:-1)-(sb?sb.box:-1)});startSession(sorted.slice(0,8),'free')});
+
+/* ---------- Schaubilder (SVG) ----------
+   Jede Figur: {vb, kind:'anat'|'schema', draw(b,u), pins:{id:[x,y,'Name']}}
+   b = Menge der Pin-IDs, deren Text ausgeblendet wird (Beschriftungsaufgabe), u = eindeutige ID */
+/* Biologie-Schaubilder und -Modelle entfernt */
+const FIGS={},SIMS={};function figSvg(){return ''}function figLearn(){return ''}
+
+const LERN=JSON.parse($('#lern').textContent||'[]');
+function stopSim(){if(Q&&Q.simI){try{Q.simI.stop()}catch(e){}Q.simI=null}}
+function figName(fig,id){const f=FIGS[fig];return f&&f.pins[id]?f.pins[id][2]:id}
+/* Platzier-Logik: Karten (chips) auf Felder (slots) legen. cap 1 = ein Kärtchen pro Feld */
+function plInit(x,chips,slots,cap){x.pl={chips:shuffle(chips),slots,cap,at:null,sel:null,ss:cap===1?0:null};x.pl.at=x.pl.chips.map(()=>null)}
+function plPlace(p,c,s){if(p.cap===1){const o=p.at.findIndex(a=>a===s);if(o>=0)p.at[o]=null}p.at[c]=s;p.sel=null;
+ if(p.cap===1){const free=p.slots.findIndex((_,k)=>!p.at.includes(k));p.ss=free>=0?free:null}else p.ss=null}
+function plTap(x,kind,i){const p=x.pl;if(!p||Q.answered)return;
+ if(kind==='c'){if(p.at[i]!=null){const s=p.at[i];p.at[i]=null;if(p.cap===1)p.ss=s;p.sel=null}else if(p.ss!=null&&p.cap===1)plPlace(p,i,p.ss);else p.sel=p.sel===i?null:i}
+ else{if(p.sel!=null)plPlace(p,p.sel,i);else if(p.cap===1){const o=p.at.findIndex(a=>a===i);if(o>=0){p.at[o]=null;p.ss=i}else p.ss=p.ss===i?null:i}}
+ TY[x.it.t].draw(x);$('#qGo').disabled=!TY[x.it.t].ready(x)}
+const chipB=(p,k)=>`<button type="button" class="pc${p.sel===k?' sel':''}" data-c="${k}">${esc(p.chips[k].t)}</button>`;
+const poolH=p=>{const free=p.chips.map((_,k)=>k).filter(k=>p.at[k]==null);return `<div class="pool" aria-label="Begriffe">${free.length?free.map(k=>chipB(p,k)).join(''):'<span class="muted">All placed. Tap “Check”.</span>'}</div>`};
+function slotTxt(p,s){const c=p.at.findIndex(a=>a===s);return c>=0?`<b>${esc(p.chips[c].t)}</b>`:`<span class="ph">${p.ss===s?'place here':'…'}</span>`}
+function plMark(x){const p=x.pl;let all=true;
+ if(p.cap===1){p.slots.forEach((sl,s)=>{const c=p.at.findIndex(a=>a===s);const ok=c>=0&&p.chips[c].v===sl.want;if(!ok)all=false;sl.res=ok})}
+ else{p.chips.forEach((ch,k)=>{ch.res=p.at[k]===ch.v;if(!ch.res)all=false})}return all}
+const ready1=x=>x.pl.slots.every((_,s)=>x.pl.at.includes(s));
+const TY={
+ label:{show(x){const it=x.it,f=FIGS[it.fig];x.ord=x.ord||shuffle(it.pins);
+   plInit(x,it.pins.map(id=>({t:figName(it.fig,id),v:id})).concat((it.extra||[]).map(t=>({t,v:'_'+t}))),x.ord.map(id=>({want:id})),1);
+   $('#qBody').innerHTML=`<div class="qfig">${figSvg(it.fig,{blank:f.kind==='schema'?it.pins:[],pins:x.ord.map((id,k)=>({id,lab:k+1}))})}</div><div id="plz"></div>`;this.draw(x)},
+  draw(x){const p=x.pl;$('#plz').innerHTML=`<div class="slots">${p.slots.map((sl,s)=>`<button type="button" class="slot${p.ss===s?' cur':''}${sl.res===true?' ok':sl.res===false?' no':''}" data-s="${s}"><span class="num">${s+1}</span><span class="sv">${slotTxt(p,s)}${sl.res===false?`<small> → ${esc(figName(x.it.fig,sl.want))}</small>`:''}</span></button>`).join('')}</div>${Q.answered?'':poolH(p)}`},
+  ready:ready1,check:plMark,
+  right(it){return it.pins.map(id=>figName(it.fig,id)).join(', ')},
+  done(it){return `<div class="qfig">${figSvg(it.fig,{pins:it.pins.map((id,k)=>({id,lab:k+1}))})}</div><ol class="legend">${it.pins.map(id=>`<li>${esc(figName(it.fig,id))}</li>`).join('')}</ol>`}},
+ gap:{parts(it){return it.text.split(/(\{[^}]+\})/).filter(Boolean)},
+  show(x){const it=x.it;const ans=this.parts(it).filter(s=>s[0]==='{').map(s=>s.slice(1,-1));plInit(x,ans.map(t=>({t,v:t})).concat((it.extra||[]).map(t=>({t,v:'_'+t}))),ans.map(a=>({want:a})),1);$('#qBody').innerHTML='<div id="plz"></div>';this.draw(x)},
+  draw(x){const p=x.pl;let k=0;const h=this.parts(x.it).map(s=>{if(s[0]!=='{')return esc(s);const i=k++,sl=p.slots[i];return `<button type="button" class="slot gapb${p.ss===i?' cur':''}${sl.res===true?' ok':sl.res===false?' no':''}" data-s="${i}">${slotTxt(p,i)}${sl.res===false?`<small> → ${esc(sl.want)}</small>`:''}</button>`}).join('');
+   $('#plz').innerHTML=`<p class="gaptext">${h}</p>${Q.answered?'':poolH(p)}`},
+  ready:ready1,check:plMark,right(it){return it.text.replace(/[{}]/g,'')},done(it){return `<p class="ra">${esc(it.text.replace(/[{}]/g,''))}</p>`}},
+ match:{show(x){const it=x.it;plInit(x,it.pairs.map(pr=>({t:pr[1],v:pr[1]})),it.pairs.map(pr=>({want:pr[1],a:pr[0]})),1);$('#qBody').innerHTML='<div id="plz"></div>';this.draw(x)},
+  draw(x){const p=x.pl;$('#plz').innerHTML=`<div class="slots">${p.slots.map((sl,s)=>`<div class="mrow"><span class="ma">${esc(sl.a)}</span><button type="button" class="slot${p.ss===s?' cur':''}${sl.res===true?' ok':sl.res===false?' no':''}" data-s="${s}"><span class="sv">${slotTxt(p,s)}${sl.res===false?`<small> → ${esc(sl.want)}</small>`:''}</span></button></div>`).join('')}</div>${Q.answered?'':poolH(p)}`},
+  ready:ready1,check:plMark,right(it){return it.pairs.map(p=>p[0]+' – '+p[1]).join('; ')},done(it){return `<ul class="ra">${it.pairs.map(p=>`<li>${esc(p[0])} → ${esc(p[1])}</li>`).join('')}</ul>`}},
+ sort:{show(x){const it=x.it;plInit(x,it.items.map(([t,c])=>({t,v:c})),it.cats.map(c=>({name:c})),0);$('#qBody').innerHTML='<div id="plz"></div>';this.draw(x)},
+  draw(x){const p=x.pl;$('#plz').innerHTML=`<div class="buckets" style="--n:${p.slots.length}">${p.slots.map((sl,s)=>`<div class="bucket"><button type="button" class="bh${p.sel!=null?' cur':''}" data-s="${s}">${esc(sl.name)}</button><div class="bc">${p.chips.map((ch,k)=>p.at[k]===s?`<button type="button" class="pc in${ch.res===true?' ok':ch.res===false?' no':''}" data-c="${k}">${esc(ch.t)}${ch.res===false?`<small> → ${esc(x.it.cats[ch.v])}</small>`:''}</button>`:'').join('')}</div></div>`).join('')}</div>${Q.answered?'':`<p class="muted" style="margin:10px 0 4px">${p.sel!=null?'Now tap a category.':'Tap a term, then tap a category.'}</p>`+poolH(p)}`},
+  ready(x){return x.pl.at.every(a=>a!=null)},check:plMark,
+  right(it){return it.cats.map((c,k)=>c+': '+it.items.filter(i=>i[1]===k).map(i=>i[0]).join(', ')).join(' · ')},
+  done(it){return `<div class="ra">${it.cats.map((c,k)=>`<p><b>${esc(c)}:</b> ${esc(it.items.filter(i=>i[1]===k).map(i=>i[0]).join(', '))}</p>`).join('')}</div>`}},
+ sim:{show(x){const it=x.it;$('#qBody').innerHTML=`<div id="simHost"></div>${it.goal?'':`<div id="simOpts">${(x.perm=x.perm||shuffle(it.o.map((_,k)=>k))).map(k=>`<button class="opt" type="button" data-o="${k}">${esc(it.o[k])}</button>`).join('')}</div>`}`;
+   Q.simI=SIMS[it.sim].mount($('#simHost'),{init:it.init});$('#qGo').disabled=!it.goal},
+  check(x){const it=x.it;if(it.goal)return SIMS[it.sim].goal(Q.simI.state(),it.goal);const ok=Q.sel===it.a;document.querySelectorAll('#simOpts .opt').forEach(b=>{const v=+b.dataset.o;if(v===it.a)b.classList.add('ok');else if(v===Q.sel)b.classList.add('no')});return ok},
+  right(it){return it.goal?'':it.o[it.a]},
+  done(it){return it.goal?`<p class="ra">Modell-Aufgabe (${esc(SIMS[it.sim].title)})</p>`:`<p class="ra">${esc(it.o[it.a])}</p>`}}
+};
+$('#qBody').addEventListener('click',e=>{const x=Q&&cur();if(!x||!x.pl||Q.answered)return;const c=e.target.closest('[data-c]'),s=e.target.closest('[data-s]');if(c)plTap(x,'c',+c.dataset.c);else if(s)plTap(x,'s',+s.dataset.s)});
+function itemAnswerHtml(it){if(TY[it.t])return TY[it.t].done(it);const fig=it.fig?`<div class="qfig">${figSvg(it.fig,{pins:it.mark?[{id:it.mark,lab:'X'}]:[]})}</div>`:'';
+ return fig+`<p class="ra">${it.t==='mc'?esc(it.o[it.a]):it.t==='tf'?(it.a?'True':'False'):it.o.map((x,k)=>`${k+1}. ${esc(x)}`).join(' → ')}</p>`}
+window.__zwq=()=>Q&&cur();window.__zwsim=()=>Q&&Q.simI&&Q.simI.state();
+const TYPENAME={label:'Label',gap:'Gap text',match:'Match',sort:'Sort',sim:'Model'};
+
+/* ---------- Lernen ---------- */
+function lead(t){const f=t.split(/(?<=[.])\s/)[0];if(f.length<=95)return f;const c=f.slice(0,92);return c.slice(0,c.lastIndexOf(' '))+' …'}
+let lSel='All';LERN.forEach(b=>{b.tf=b.tf||'Society & Models'});const LB=[...new Set(LERN.map(b=>b.tf))];const LMOUNT={};
+$('#lCat').innerHTML=['All',...LB].map(c=>`<button class="gc" type="button" data-l="${esc(c)}" aria-pressed="${c==='All'}">${esc(c)}</button>`).join('');
+$('#lCat').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lSel=b.dataset.l;$('#lCat').querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLern()});
+$('#lq').addEventListener('input',renderLern);
+function renderLern(){for(const k in LMOUNT){LMOUNT[k].stop();delete LMOUNT[k]}const q=$('#lq').value.trim().toLowerCase();const tids=new Set(topics().map(t=>t.id));let n=0;
+ $('#lList').innerHTML=LERN.filter(b=>lSel==='All'||b.tf===lSel).map(b=>{const cs=b.cards.filter(c=>!q||(c.title+' '+c.def+' '+c.erk.join(' ')+' '+c.bsp).toLowerCase().includes(q));n+=cs.length;if(!cs.length)return '';
+  return `<h2 class="lb">${esc(b.bereich)}${lSel==='All'?` <span class="muted" style="font-size:13px;font-family:Lexend,sans-serif;font-weight:400">· ${esc(b.tf)}</span>`:''}</h2>`+cs.map(c=>{const tp=c.topics.find(t=>tids.has(t));return `<details class="card lk" data-card="${esc(c.id)}"><summary><span class="lkic" aria-hidden="true">${c.sim?'▶':'◆'}</span><span style="flex:1"><h3>${esc(c.title)}</h3><span class="muted">${esc(lead(c.def))}</span></span></summary>
+   <div class="lkb"><div class="def"><b>Definition</b><p>${esc(c.def)}</p></div>
+   ${c.fig.map(figLearn).join('')}
+   <h4>Explanation</h4><ul class="erk">${c.erk.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+   <div class="bsp"><b>Example</b><p>${esc(c.bsp)}</p></div>
+   ${c.sim?`<h4>Try the model</h4><div class="lsim" data-sim="${esc(c.sim)}" data-init="${esc(JSON.stringify(c.init||{}))}"></div>`:''}
+   <div class="merke"><b>Remember:</b> ${esc(c.merke)}</div>
+   ${tp?`<button class="btn ghost" type="button" data-practice="${esc(tp)}" style="margin-top:10px">Practise this</button>`:''}</div></details>`}).join('')}).join('')||'<p class="muted" style="margin-top:12px">Nothing found.</p>';
+ $('#lCount').textContent=`${LERN.reduce((a,b)=>a+b.cards.length,0)} Learn cards with definition, explanation, example and a key point to remember.`+(q||lSel!=='All'?` Found: ${n}.`:'')}
+$('#lList').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.lk'))return;const id=d.dataset.card;const host=d.querySelector('.lsim');
+ if(d.open){S.lern=S.lern||{};if(!S.lern[id]){S.lern[id]=today();save();checkAch()}if(host&&!LMOUNT[id])LMOUNT[id]=SIMS[host.dataset.sim].mount(host,{learn:true,init:JSON.parse(host.dataset.init)})}
+ else if(LMOUNT[id]){LMOUNT[id].stop();delete LMOUNT[id];host.innerHTML=''}},true);
+function checkAch(){const n=[];for(const a of ACH)if(!S.ach[a[0]]&&a[3](S)){S.ach[a[0]]=today();n.push(a[1])}if(n.length){save();toast('New achievement',n.join(', '))}}
+
+/* ---------- Minispiel: Blitz-Sortierer ---------- */
+let SP=null;
+function sprintPool(){const all=topics();const out=[];for(const t of all){if(!unlocked(t,all))continue;for(const it of t.items)if(it.t==='sort')for(const [term,c] of it.items)out.push({term,c,cats:it.cats,q:it.q})}return out}
+function sprintInfo(){const n=sprintPool().length;$('#spTxt').textContent=n?`60 seconds: sort as many terms as you can. Record: ${S.sprintBest||0}.`+(S.sprintDay===today()?' Already played today – more rounds count for your record.':' Your first round of the day earns XP.'):'As soon as an unlocked topic has sorting tasks, you can play here.';$('#spGo').disabled=!n}
+$('#spGo').onclick=()=>{const pool=sprintPool();if(!pool.length)return;SP={pool:shuffle(pool),i:0,score:0,miss:0,end:Date.now()+60000,lock:false};$('#sprint').classList.add('on');spShow();SP.tm=setInterval(spTick,200)};
+function spTick(){if(!SP)return;const left=Math.max(0,SP.end-Date.now());$('#spTime').textContent=Math.ceil(left/1000)+' s';$('#spBar').style.width=(left/600)+'%';if(left<=0)spEnd()}
+function spShow(){if(SP.i>=SP.pool.length){SP.pool=shuffle(SP.pool);SP.i=0}const c=SP.pool[SP.i];$('#spQ').textContent=c.q;$('#spTerm').textContent=c.term;$('#spTerm').className='spterm';
+ $('#spBtns').innerHTML=c.cats.map((k,i)=>`<button class="btn ghost" type="button" data-sp="${i}">${esc(k)}</button>`).join('');$('#spScore').textContent=SP.score}
+$('#spBtns').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b||!SP||SP.lock)return;const c=SP.pool[SP.i];const ok=+b.dataset.sp===c.c;
+ if(ok)SP.score++;else SP.miss++;$('#spTerm').className='spterm '+(ok?'ok':'no');if(!ok)$('#spTerm').textContent=`${c.term} → ${c.cats[c.c]}`;SP.lock=true;setTimeout(()=>{if(!SP)return;SP.lock=false;SP.i++;spShow()},ok?260:1100)});
+$('#spClose').onclick=()=>{clearInterval(SP&&SP.tm);SP=null;$('#sprint').classList.remove('on');render()};
+function spEnd(){clearInterval(SP.tm);const sc=SP.score,miss=SP.miss;SP=null;$('#sprint').classList.remove('on');const rec=sc>(S.sprintBest||0);if(rec)S.sprintBest=sc;let xp=0;if(S.sprintDay!==today()){xp=Math.min(20,sc);S.sprintDay=today();S.xp+=xp}save();
+ const nA=[];for(const a of ACH)if(!S.ach[a[0]]&&a[3](S)){S.ach[a[0]]=today();nA.push(a[1])}save();
+ showModal(`<h2>Time's up!</h2><p style="font-size:44px;font-family:Fraunces,serif;font-weight:700;color:var(--amber);margin:8px 0">${sc}</p><p class="muted">sorted correctly · ${miss} missed</p>${rec?'<p><b>New record!</b></p>':`<p class="muted">Record: ${S.sprintBest}</p>`}${xp?`<p><b>+${xp} XP</b></p>`:''}${nA.length?`<p><b>New achievement:</b> ${nA.map(esc).join(', ')}</p>`:''}<button class="btn wide" type="button" data-close>OK</button>`);render()}
+
+/* ---------- Lehrkraft: Klassenübersicht, Dropbox-Abruf, PDF ---------- */
+let CLASS=[];let CLASS_BAD=0;let CSORT='xp';
+function chkResult(r){if(!r||r.format!=='biostreak-result')return null;const c=r.check;const copy=Object.assign({},r);delete copy.check;r._ok=sum(JSON.stringify(copy)+'zw')===c;return r}
+function mergeResults(arr){const rows={};for(const r of arr){const k=String(r.kz).toLowerCase();if(!rows[k]||(r.date+r.time)>(rows[k].date+rows[k].time))rows[k]=r}return Object.values(rows)}
+function agg(r){const st=r.stand||[];let n=0,seen=0,m=0;for(const x of st){n+=x.aufgaben||0;seen+=Math.round((x.bearbeitet||0)*(x.aufgaben||0)/100);m+=Math.round((x.gemeistert||0)*(x.aufgaben||0)/100)}
+ if(!st.length&&r.topics){const v=Object.values(r.topics);return {b:null,g:v.length?Math.round(v.reduce((a,b)=>a+Number(b),0)/v.length):0,q:r.answered?Math.round(r.correct/r.answered*100):null}}
+ return {b:n?Math.round(seen/n*100):0,g:n?Math.round(m/n*100):0,q:r.answered?Math.round(r.correct/r.answered*100):null}}
+const daysAgo=d=>{if(!d)return 999;return Math.round((new Date(today())-new Date(d))/864e5)};
+function activity(r){const d=Math.min(daysAgo(r.lastDay),daysAgo(r.date)+(r.lastDay?999:0));const last=r.lastDay||r.date;const a=daysAgo(last);return a<=3?['aktiv','ok']:a<=10?['seit '+a+' Tagen nicht geübt','warn']:['inaktiv ('+a+' Tage)','bad']}
+function lvl(r){const i=typeof r.level==='number'?r.level-1:rankIdx(Number(r.xp)||0);return {i,name:(RANKS[i]||RANKS[0])[0],org:(RANKS[i]||RANKS[0])[2]}}
+function setClass(list,bad){CLASS=list;CLASS_BAD=bad||0;renderClass()}
+function renderClass(){const L=CLASS.slice();const A=L.map(agg);
+ if(!L.length){$('#classOut').innerHTML='<p class="muted">Noch keine Abgaben geladen.</p>';$('#pdfOut').disabled=true;$('#csvOut').disabled=true;return}
+ $('#pdfOut').disabled=false;$('#csvOut').disabled=false;
+ const idx=L.map((_,i)=>i).sort((a,b)=>CSORT==='kz'?String(L[a].kz).localeCompare(String(L[b].kz),'de'):CSORT==='stand'?(A[b].g-A[a].g):CSORT==='streak'?(Number(L[b].streak)-Number(L[a].streak)):(Number(L[b].xp)-Number(L[a].xp)));
+ const act=L.filter(r=>activity(r)[1]==='ok').length;const avg=k=>{const v=A.map(a=>a[k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):'–'};
+ let h=`<div class="kpis"><div><b>${L.length}</b><span>Schüler·innen mit Abgabe</span></div><div><b>${act}</b><span>aktiv (letzte 3 Tage)</span></div><div><b>${avg('b')} %</b><span>Ø bearbeitet</span></div><div><b>${avg('g')} %</b><span>Ø gemeistert</span></div></div>`;
+ if(CLASS_BAD)h+=`<p class="muted">${CLASS_BAD} Datei${CLASS_BAD===1?'':'en'} waren keine Wortwerk-Abgaben und wurden übersprungen.</p>`;
+ h+=`<div class="row" style="gap:6px;margin:8px 0"><span class="muted">Sortieren:</span>${[['xp','XP'],['stand','Stand'],['streak','Streak'],['kz','Kürzel']].map(([k,t])=>`<button class="btn ghost sm" type="button" data-cs="${k}" aria-pressed="${CSORT===k}">${t}</button>`).join('')}</div>`;
+ h+=idx.map(i=>{const r=L[i],a=A[i],l=lvl(r),ac=activity(r);return `<details class="card stu"><summary><span class="stuk">${esc(r.kz)}${r._ok?'':' <span title="Datei wurde verändert" class="bad">⚠</span>'}</span><span class="stum"><span class="muted">Level ${l.i+1} · ${esc(l.name)}</span><span class="stub"><i style="width:${a.g}%"></i></span><span class="muted">${a.b!=null?`bearbeitet ${a.b} % · `:''}gemeistert ${a.g} %${a.q!=null?` · ${a.q} % richtig`:''}</span></span><span class="stus"><b>🔥 ${Number(r.streak)||0}</b><span class="muted">${Number(r.xp)||0} XP</span><span class="pill ${ac[1]}">${esc(ac[0])}</span></span></summary>
+  <div class="stud"><p class="muted">Abgabe vom ${esc(r.date)} ${esc(r.time||'')} · bester Streak ${Number(r.best)||0} · ${Number(r.sessions)||0} Runden · ${Number(r.answered)||0} Antworten · ${(r.ach||[]).length} Erfolge</p>
+  ${(r.stand||[]).length?`<div class="scroll"><table><thead><tr><th>Topic</th><th>seen</th><th>mastered</th><th>hit rate</th></tr></thead><tbody>${r.stand.map(x=>`<tr><td>${esc(x.thema)}<br><span class="muted">${esc(x.pack||'')}</span></td><td class="n">${x.bearbeitet} %</td><td class="n">${x.gemeistert} %</td><td class="n">${x.trefferquote==null?'–':x.trefferquote+' %'}</td></tr>`).join('')}</tbody></table></div>`:`<table><tbody>${Object.entries(r.topics||{}).map(([t,v])=>`<tr><td>${esc(t)}</td><td class="n">${Number(v)} %</td></tr>`).join('')}</tbody></table>`}</div></details>`}).join('');
+ $('#classOut').innerHTML=h}
+$('#classOut').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(b){CSORT=b.dataset.cs;renderClass()}});
+
+/* Dateien wählen: JSON oder ZIP (z. B. heruntergeladener Abgabe-Ordner) */
+async function unzip(buf){const dv=new DataView(buf);let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('keine ZIP');
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[];
+ for(let i=0;i<n;i++){const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),fl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  const name=new TextDecoder().decode(new Uint8Array(buf,p+46,fl));p+=46+fl+xl+cl;if(!/\.json$/i.test(name))continue;
+  const lfl=dv.getUint16(lo+26,true),lxl=dv.getUint16(lo+28,true);const data=new Uint8Array(buf,lo+30+lfl+lxl,cs);let txt;
+  if(m===0)txt=new TextDecoder().decode(data);else if(m===8){const ds=new DecompressionStream('deflate-raw');txt=await new Response(new Blob([data]).stream().pipeThrough(ds)).text()}else continue;out.push(txt)}return out}
+$('#resFiles').onchange=async e=>{const rs=[];let bad=0;for(const f of e.target.files){try{if(/\.zip$/i.test(f.name)||f.type==='application/zip'){for(const t of await unzip(await f.arrayBuffer())){try{const r=chkResult(JSON.parse(t));if(r)rs.push(r);else bad++}catch(_){bad++}}}else{const r=chkResult(JSON.parse(await f.text()));if(r)rs.push(r);else bad++}}catch(_){bad++}}
+ setClass(mergeResults(rs),bad);$('#dbxMsg').textContent=`${e.target.files.length} Datei${e.target.files.length===1?'':'en'} gelesen.`;e.target.value=''};
+
+/* Dropbox (nur Lehrkraft-Gerät): OAuth mit PKCE, Lesezugriff auf den Abgabe-Ordner */
+const DBX_K='wortwerk.dbx';const dbxGet=()=>{try{return JSON.parse(localStorage.getItem(DBX_K)||'{}')}catch(e){return {}}};const dbxSet=o=>{try{localStorage.setItem(DBX_K,JSON.stringify(o))}catch(e){}};
+const REDIR=location.origin+location.pathname;let DBX_AT=null;
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function dbxStart(){const key=$('#dbxKey').value.trim();if(!/^[a-z0-9]{8,}$/i.test(key)){$('#dbxMsg').textContent='Bitte zuerst den App-Key aus der Dropbox App Console eintragen.';return}
+ const v=b64u(crypto.getRandomValues(new Uint8Array(48)));const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));const s=b64u(crypto.getRandomValues(new Uint8Array(12)));
+ sessionStorage.setItem('wortwerk.pkce',JSON.stringify({v,s,key}));const d=dbxGet();d.key=key;dbxSet(d);
+ location.href=`https://www.dropbox.com/oauth2/authorize?client_id=${encodeURIComponent(key)}&response_type=code&code_challenge=${ch}&code_challenge_method=S256&token_access_type=offline&redirect_uri=${encodeURIComponent(REDIR)}&state=${s}`}
+async function dbxRedirect(){const q=new URLSearchParams(location.search);if(!q.get('code')&&!q.get('error'))return;let pk=null;try{pk=JSON.parse(sessionStorage.getItem('wortwerk.pkce')||'null')}catch(e){}
+ history.replaceState(null,'',REDIR+'#lehrkraft');if(q.get('error')||!pk||q.get('state')!==pk.s){toast('Dropbox','Die Verbindung wurde nicht hergestellt.');return}
+ try{const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({code:q.get('code'),grant_type:'authorization_code',client_id:pk.key,code_verifier:pk.v,redirect_uri:REDIR})});const j=await r.json();if(!j.refresh_token)throw new Error(j.error_description||'kein Token');
+  const d=dbxGet();d.refresh=j.refresh_token;d.key=pk.key;dbxSet(d);DBX_AT={t:j.access_token,exp:Date.now()+(j.expires_in-60)*1000};sessionStorage.removeItem('wortwerk.pkce');dbxUI();toast('Dropbox verbunden','Gib jetzt den Abgabe-Ordner an oder suche ihn.')}catch(e){toast('Dropbox','Verbindung fehlgeschlagen: '+e.message)}}
+async function dbxToken(){if(DBX_AT&&DBX_AT.exp>Date.now())return DBX_AT.t;const d=dbxGet();if(!d.refresh)throw new Error('nicht verbunden');
+ const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:d.refresh,client_id:d.key})});const j=await r.json();if(!j.access_token)throw new Error(j.error_description||'Anmeldung abgelaufen');DBX_AT={t:j.access_token,exp:Date.now()+(j.expires_in-60)*1000};return DBX_AT.t}
+async function dbxApi(ep,body){const t=await dbxToken();const r=await fetch('https://api.dropboxapi.com/2/'+ep,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error((await r.text()).slice(0,120));return r.json()}
+async function dbxDownload(path){const t=await dbxToken();const r=await fetch('https://content.dropboxapi.com/2/files/download',{method:'POST',headers:{Authorization:'Bearer '+t,'Dropbox-API-Arg':JSON.stringify({path}).replace(/[\u007f-￿]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))}});if(!r.ok)throw new Error('Download '+r.status);return r.text()}
+async function dbxLoad(){const d=dbxGet();if(!d.refresh||!d.path){$('#dbxMsg').textContent=d.refresh?'Gib zuerst den Abgabe-Ordner an.':'';return}
+ $('#dbxMsg').textContent='Lade Abgaben aus Dropbox …';
+ try{let res=await dbxApi('files/list_folder',{path:d.path,recursive:false,limit:2000});let ents=res.entries;while(res.has_more){res=await dbxApi('files/list_folder/continue',{cursor:res.cursor});ents=ents.concat(res.entries)}
+  const files=ents.filter(x=>x['.tag']==='file'&&/\.json$/i.test(x.name));const by={};
+  for(const f of files){const m=f.name.match(/^Ergebnis_(.+?)_\d{4}-\d{2}-\d{2}/i);const k=(m?m[1]:f.name).toLowerCase();if(!by[k]||f.server_modified>by[k].server_modified)by[k]=f}
+  const pick=Object.values(by);const rs=[];let bad=0;
+  for(let i=0;i<pick.length;i+=6){const part=await Promise.all(pick.slice(i,i+6).map(f=>dbxDownload(f.path_lower).then(t=>chkResult(JSON.parse(t))).catch(()=>null)));for(const r of part){if(r)rs.push(r);else bad++}}
+  setClass(mergeResults(rs),bad);d.last=new Date().toLocaleString('de-DE');dbxSet(d);$('#dbxMsg').textContent=`${files.length} Dateien im Ordner · ${rs.length} Schüler·innen · Stand ${d.last}`}
+ catch(e){$('#dbxMsg').textContent='Abruf fehlgeschlagen: '+e.message+(String(e.message).includes('not_found')?' – stimmt der Ordnerpfad?':'')}}
+async function dbxFind(){$('#dbxMsg').textContent='Suche Ordner …';try{const q=$('#dbxPath').value.trim().split('/').filter(Boolean).pop()||'Abgabe';const r=await dbxApi('files/search_v2',{query:q,options:{file_categories:['folder'],max_results:20}});
+  const ps=(r.matches||[]).map(m=>m.metadata&&m.metadata.metadata).filter(x=>x&&x['.tag']==='folder');
+  $('#dbxFound').innerHTML=ps.length?ps.map(x=>`<button class="btn ghost sm" type="button" data-dpath="${esc(x.path_display)}">${esc(x.path_display)}</button>`).join(''):'<span class="muted">Kein Ordner gefunden.</span>';$('#dbxMsg').textContent=ps.length?'Tippe auf den richtigen Ordner.':''}catch(e){$('#dbxMsg').textContent='Suche fehlgeschlagen: '+e.message}}
+function dbxUI(){const d=dbxGet();const on=!!d.refresh;$('#dbxOff').hidden=on;$('#dbxOn').hidden=!on;if(d.key)$('#dbxKey').value=d.key;if(d.path)$('#dbxPath').value=d.path;$('#dbxRedir').textContent=REDIR}
+$('#dbxConnect').onclick=dbxStart;$('#dbxFind').onclick=dbxFind;$('#dbxReload').onclick=dbxLoad;
+$('#dbxFound').addEventListener('click',e=>{const b=e.target.closest('[data-dpath]');if(!b)return;$('#dbxPath').value=b.dataset.dpath;const d=dbxGet();d.path=b.dataset.dpath;dbxSet(d);$('#dbxFound').innerHTML='';dbxLoad()});
+$('#dbxPath').onchange=()=>{const d=dbxGet();let p=$('#dbxPath').value.trim();if(p&&!p.startsWith('/'))p='/'+p;d.path=p;dbxSet(d);$('#dbxPath').value=p};
+$('#dbxOffBtn').onclick=async()=>{try{const t=await dbxToken();await fetch('https://api.dropboxapi.com/2/auth/token/revoke',{method:'POST',headers:{Authorization:'Bearer '+t}})}catch(e){}const d=dbxGet();delete d.refresh;dbxSet(d);DBX_AT=null;dbxUI();$('#dbxMsg').textContent='Verbindung getrennt.'};
+dbxUI();dbxRedirect();
+{let loaded=false;const tryLoad=()=>{if(!loaded&&!$('#lkBody').hidden&&dbxGet().refresh&&dbxGet().path){loaded=true;dbxLoad()}};new MutationObserver(tryLoad).observe($('#lkBody'),{attributes:true});setTimeout(tryLoad,300)}
+
+/* CSV */
+$('#csvOut').onclick=()=>{const L=CLASS;const tn=[...new Set(L.flatMap(r=>(r.stand||[]).map(x=>x.thema)))];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ let csv=['Kürzel','Abgabe','Level','Rang','XP','Streak','Bester Streak','bearbeitet %','gemeistert %','Treffer %','Datei ok',...tn.flatMap(t=>[t+' bearbeitet %',t+' gemeistert %'])].map(q).join(';')+'\n';
+ for(const r of L){const a=agg(r),l=lvl(r);csv+=[r.kz,r.date,l.i+1,l.name,r.xp,r.streak,r.best,a.b,a.g,a.q,r._ok?'ja':'nein',...tn.flatMap(t=>{const x=(r.stand||[]).find(z=>z.thema===t);return x?[x.bearbeitet,x.gemeistert]:['','']})].map(q).join(';')+'\n'}
+ const el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));el.download=`Wortwerk_Klasse_${today()}.csv`;document.body.appendChild(el);el.click();setTimeout(()=>el.remove(),500)};
+
+/* PDF (eigener, kleiner PDF-Schreiber, funktioniert offline) */
+function pdfTxt(s){const M={'–':'\x96','—':'\x97','„':'\x84','“':'\x93','”':'\x94','‚':'\x82','‘':'\x91','’':'\x92','…':'\x85','€':'\x80','•':'\x95','→':'->','⇄':'<->','⁺':'+','⁻':'-','₂':'2','₃':'3','₄':'4','₆':'6','₁':'1','₅':'5','²':'\xb2','³':'\xb3','·':'\xb7','≈':'~','≥':'>=','≤':'<=','⚠':'!','🔥':''};
+ let o='';for(const c of String(s)){const k=c.charCodeAt(0);o+=M[c]!=null?M[c]:k<256?c:'?'}return o.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
+function makePDF(draw){const pages=[];let cur=null;const P={W:595,H:842,y:0,newPage(){cur=[];pages.push(cur);P.y=800},
+ text(x,y,s,o={}){cur.push(`BT /${o.b?'F2':'F1'} ${o.s||10} Tf ${o.c||'0 0 0'} rg ${x} ${y} Td (${pdfTxt(s)}) Tj ET`)},
+ rect(x,y,w,h,c){cur.push(`${c} rg ${x} ${y} ${w} ${h} re f`)},line(x1,y1,x2,y2,c='0.8 0.8 0.8'){cur.push(`${c} RG 0.6 w ${x1} ${y1} m ${x2} ${y2} l S`)},
+ fit(s,w,size,b){s=String(s);const cw=size*(b?0.56:0.51);const n=Math.floor(w/cw);return s.length>n?s.slice(0,Math.max(1,n-1))+'…':s},need(h){if(P.y-h<50){P.newPage()}}};
+ P.newPage();draw(P);
+ let out='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];const obj=(n,s)=>{off[n]=out.length;out+=`${n} 0 obj\n${s}\nendobj\n`};
+ const np=pages.length;const kids=pages.map((_,i)=>`${5+i*2} 0 R`).join(' ');
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,`<< /Type /Pages /Kids [${kids}] /Count ${np} >>`);
+ obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+ pages.forEach((pg,i)=>{const foot=`BT /F1 8 Tf 0.45 0.45 0.45 rg 40 28 Td (${pdfTxt('Wortwerk · Klassenübersicht · Seite '+(i+1)+' von '+np)}) Tj ET`;const s=pg.concat([foot]).join('\n');
+  obj(5+i*2,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+i*2} 0 R >>`);obj(6+i*2,`<< /Length ${s.length} >>\nstream\n${s}\nendstream`)});
+ const xo=out.length;const N=5+np*2;out+=`xref\n0 ${N}\n0000000000 65535 f \n`;for(let i=1;i<N;i++)out+=String(off[i]).padStart(10,'0')+' 00000 n \n';out+=`trailer\n<< /Size ${N} /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF`;
+ const b=new Uint8Array(out.length);for(let i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;return new Blob([b],{type:'application/pdf'})}
+$('#pdfOut').onclick=()=>{const L=CLASS.slice().sort((a,b)=>String(a.kz).localeCompare(String(b.kz),'de'));const A=L.map(agg);const G='0.18 0.49 0.2',AM='0.85 0.51 0.04';
+ const blob=makePDF(P=>{P.text(40,P.y,'Wortwerk – Klassenübersicht',{b:1,s:18});P.y-=18;P.text(40,P.y,`${S.courseTitle||$('#cTitle').value||'Kurs'} · erstellt am ${new Date().toLocaleDateString('de-DE')} · ${L.length} Schüler·innen mit Abgabe`,{s:10,c:'0.35 0.35 0.35'});P.y-=26;
+  const cols=[['Kürzel',40,60],['Level / Rang',100,140],['XP',240,40],['Streak',280,40],['Bester',320,40],['bearbeitet',360,55],['gemeistert',415,55],['Treffer',470,40],['Abgabe',510,50]];
+  const head=()=>{P.rect(36,P.y-5,524,16,'0.91 0.95 0.9');cols.forEach(([t,x])=>P.text(x,P.y,t,{b:1,s:8.5}));P.y-=18};head();
+  L.forEach((r,i)=>{if(P.y<70){P.newPage();head()}const a=A[i],l=lvl(r);if(i%2)P.rect(36,P.y-4,524,15,'0.97 0.97 0.97');
+   const v=[String(r.kz)+(r._ok?'':' !'),`${l.i+1} · ${l.name}`,r.xp,r.streak,r.best,a.b==null?'–':a.b+' %',a.g+' %',a.q==null?'–':a.q+' %',r.date];
+   cols.forEach(([t,x,w],k)=>P.text(x,P.y,P.fit(v[k],w-4,8.5),{s:8.5,b:k===0}));P.y-=15});
+  P.y-=6;P.text(40,P.y,'bearbeitet = Anteil der Aufgaben, die schon einmal beantwortet wurden · gemeistert = mehrmals richtig (Box ≥ 3) · ! = Datei wurde verändert',{s:7.5,c:'0.4 0.4 0.4'});P.y-=26;
+  L.forEach((r,i)=>{const st=r.stand||[];P.need(46+Math.min(st.length,4)*14);const a=A[i],l=lvl(r);
+   P.rect(36,P.y-6,524,20,'0.93 0.96 0.92');P.text(40,P.y,`${r.kz}`,{b:1,s:11});P.text(110,P.y,`Level ${l.i+1} · ${l.name} · ${r.xp} XP · Streak ${r.streak} (bester ${r.best}) · Abgabe ${r.date}`,{s:8.5});P.y-=24;
+   if(!st.length){Object.entries(r.topics||{}).forEach(([t,v])=>{P.need(14);P.text(48,P.y,P.fit(t,250,8.5),{s:8.5});P.text(330,P.y,'gemeistert '+v+' %',{s:8.5});P.y-=13});P.y-=8;return}
+   P.text(48,P.y,'Thema',{b:1,s:8});P.text(330,P.y,'bearbeitet',{b:1,s:8});P.text(440,P.y,'gemeistert',{b:1,s:8});P.y-=13;
+   st.forEach(x=>{P.need(14);P.text(48,P.y,P.fit(x.thema,270,8.5),{s:8.5});P.rect(330,P.y-1,60,7,'0.9 0.9 0.9');P.rect(330,P.y-1,60*x.bearbeitet/100,7,AM);P.text(395,P.y,x.bearbeitet+' %',{s:8});
+    P.rect(440,P.y-1,60,7,'0.9 0.9 0.9');P.rect(440,P.y-1,60*x.gemeistert/100,7,G);P.text(505,P.y,x.gemeistert+' %',{s:8});P.y-=13});P.y-=10})});
+ const el=document.createElement('a');el.href=URL.createObjectURL(blob);el.download=`Wortwerk_Klassenuebersicht_${today()}.pdf`;document.body.appendChild(el);el.click();setTimeout(()=>el.remove(),800)};
+renderClass();
+
+/* ---------- Bio-Fakt des Tages (geprüfte, gut belegte Fakten) ---------- */
+const FACTS=[["Speak your mind", "Since 1872, people have been allowed to give public speeches on almost any topic at Speakers' Corner in London's Hyde Park.", "Politics"], ["No single document", "The UK has no single written constitution. Its rules come from laws, court decisions and long-standing conventions.", "Politics"], ["The door in Black Rod's face", "At the State Opening of Parliament, the door of the House of Commons is slammed in the face of the monarch's messenger, Black Rod – a symbol of the Commons' independence.", "Politics"], ["Two sword lengths", "According to tradition, the two red lines on the floor of the House of Commons are two sword lengths apart – MPs are not supposed to cross them during debates.", "Politics"], ["First to vote", "New Zealand was the first self-governing country to give women the right to vote, in 1893.", "History"], ["An ancient parliament", "Iceland's Althing, founded in 930, is often called one of the oldest parliaments in the world.", "History"], ["Big Ben is a bell", "Big Ben is the name of the great bell, not the tower. Since 2012, the tower has officially been called the Elizabeth Tower.", "Politics"], ["270 to win", "The US Electoral College has 538 electors. A presidential candidate needs at least 270 of them to win.", "Politics"], ["Fewer votes, still President", "In 2000 and 2016, the candidate who won fewer votes nationwide still became US President – because of the Electoral College.", "Politics"], ["Talking for 25 hours", "In 2025, US Senator Cory Booker spoke on the Senate floor for just over 25 hours – breaking a record set in 1957.", "Politics"], ["381 days", "After Rosa Parks refused to give up her bus seat in 1955, Black citizens in Montgomery boycotted the buses for 381 days.", "Society"], ["A quarter of a million listeners", "Martin Luther King Jr. gave his 'I Have a Dream' speech in 1963 to around 250,000 people at the March on Washington.", "Society"], ["Three out of four", "In Solomon Asch's conformity experiments, about three quarters of participants agreed with an obviously wrong group answer at least once.", "Society"], ["Obedience", "In Stanley Milgram's experiments in the 1960s, about two thirds of participants gave what they believed was the strongest electric shock when an authority told them to.", "Society"], ["No place, good place", "Thomas More invented the word 'utopia' in 1516. It plays on the Greek for 'no place' and 'good place'.", "Language"], ["Big Brother on TV", "The reality show 'Big Brother' is named after the all-seeing leader in George Orwell's novel '1984'.", "Media"], ["Born in 1948", "The UK's National Health Service (NHS) was founded in 1948. It employs well over a million people.", "Society"], ["Windrush", "In June 1948, the ship HMT Empire Windrush brought hundreds of passengers from the Caribbean to Britain. Since 2018, 22 June has been Windrush Day.", "History"], ["300 languages", "More than 300 languages are spoken in London.", "Society"], ["Seneca Falls", "The first women's rights convention in the USA took place in Seneca Falls, New York, in 1848.", "History"], ["Votes at 16", "In Scotland and Wales, 16-year-olds can already vote in elections to their own parliaments.", "Politics"], ["Youngest laureate", "Malala Yousafzai was 17 when she received the Nobel Peace Prize in 2014 – the youngest laureate ever.", "Society"], ["Even the king", "Magna Carta (1215) established the principle that even the king is subject to the law.", "History"], ["Written in 1776", "The US Declaration of Independence was adopted on 4 July 1776. Thomas Jefferson wrote most of it.", "History"], ["Lady Liberty", "The Statue of Liberty was a gift from France and was dedicated in 1886. A poem by Emma Lazarus on its base welcomes the 'huddled masses yearning to breathe free'.", "History"], ["Juneteenth", "Since 2021, 19 June has been a US federal holiday. Juneteenth remembers the day in 1865 when enslaved people in Texas learned they were free.", "History"], ["Equal marriage", "Same-sex marriage became legal in England and Wales in 2014 and across the whole USA in 2015.", "Society"], ["First woman at No. 10", "Margaret Thatcher became the UK's first female Prime Minister in 1979.", "Politics"], ["Filter bubble", "The term 'filter bubble' was made popular by the internet activist Eli Pariser in 2011.", "Media"], ["A word that isn't a word", "In 2015, Oxford Dictionaries chose an emoji as its Word of the Year: 😂 'face with tears of joy'.", "Language"], ["Selfie", "'Selfie' was Oxford's Word of the Year 2013.", "Language"], ["Brain rot", "'Brain rot' was Oxford's Word of the Year 2024 – it describes the effect of scrolling through low-quality online content.", "Language"], ["27 years", "Nelson Mandela spent 27 years in prison. In 1994, he became South Africa's first democratically elected President.", "History"], ["56 countries", "The Commonwealth of Nations has 56 member states, most of them former parts of the British Empire.", "Politics"], ["The Circle", "Dave Eggers' novel 'The Circle' was published in 2013; the film with Emma Watson and Tom Hanks followed in 2017.", "Media"], ["Most speakers", "English has more speakers worldwide than any other language when second-language speakers are included – but Mandarin Chinese has more native speakers.", "Language"], ["The pursuit of happiness", "John Locke wrote of 'life, liberty and estate'. In the Declaration of Independence, this became 'life, liberty and the pursuit of happiness'.", "History"], ["Equal votes", "Women in the UK gained the vote on the same terms as men in 1928 – ten years after some women over 30 were first allowed to vote.", "History"], ["Montesquieu", "The idea of separating legislative, executive and judicial power was described by the French philosopher Montesquieu in 1748.", "Politics"], ["8 billion", "In November 2022, the United Nations marked the birth of the world's 8 billionth person.", "Society"]];
+
+function factIdx(off){const d=Math.floor(new Date(today()+'T12:00:00').getTime()/864e5);return ((d+off)%FACTS.length+FACTS.length)%FACTS.length}
+let FACT_OFF=0;
+function renderFact(){const f=FACTS[factIdx(FACT_OFF)];$('#factT').textContent=f[0];$('#factX').textContent=f[1];$('#factTag').textContent=f[2]}
+renderFact();
+
+
+/* ---------- modal / toast ---------- */
+function showModal(h){$('#mBody').innerHTML=h;$('#modal').classList.add('on');const b=$('#mBody [data-close]');if(b)b.focus()}
+$('#modal').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target===$('#modal'))$('#modal').classList.remove('on')});
+function toast(t,m){showModal(`<h2>${esc(t)}</h2><p style="margin-top:8px">${esc(m)}</p><button class="btn wide" type="button" data-close>OK</button>`)}
+
+/* ---------- files ---------- */
+async function saveFile(name,obj){const blob=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'});
+ try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){await navigator.share({files:[f],title:name});return 'shared'}}catch(e){if(e&&e.name==='AbortError')return 'abort'}
+ download(name,obj);return 'download'}
+function download(name,obj){const blob=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function readFile(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{try{res(JSON.parse(r.result))}catch(e){rej(e)}};r.onerror=rej;r.readAsText(f)})}
+function sum(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function standRow(t){const n=t.items.length;let seen=0,r=0,w=0,m=0;for(const it of t.items){const s=S.items[it.id];if(!s)continue;seen++;r+=s.r||0;w+=s.w||0;if(s.box>=3)m++}return {pack:t.pack,thema:t.title,aufgaben:n,bearbeitet:n?Math.round(seen/n*100):0,gemeistert:n?Math.round(m/n*100):0,trefferquote:r+w?Math.round(r/(r+w)*100):null}}
+function standRows(all){return all.map(standRow)}
+function result(){const all=topics();const r={format:'biostreak-result',v:1,kz:S.kz||'no-initials',date:today(),time:new Date().toTimeString().slice(0,5),xp:S.xp,rank:RANKS[rankIdx(S.xp)][0],streak:S.streak,best:S.best,sessions:S.sessions,correct:S.correct,answered:S.answered,lastDay:S.last||'',level:rankIdx(S.xp)+1,best:S.best,ach:Object.keys(S.ach).filter(k=>ACH.some(a=>a[0]===k)),topics:Object.fromEntries(all.map(t=>[t.title,Math.round(mastery(t)*100)])),stand:standRows(all)};r.v=2;r.check=sum(JSON.stringify(r)+'zw');return r}
+function upURL(){const u=S.upload||'';return /^https:\/\//.test(u)&&!/dropbox\.com\/scl\/(fo|fi)\//.test(u)?u:(CFG.uploadUrl||'')}
+$('#expRes').onclick=()=>{if(!S.kz){toast('Initials missing','Please enter your initials above first.');return}const up=upURL();if(!/^https:\/\//.test(up)){toast('Handing in not set up','Ask your teacher.');return}const r=result();const fn=`Result_${S.kz.replace(/[^\w-]/g,'')}_${r.date}.json`;saveFile(fn,r).then(m=>{if(m==='abort')return;
+  showModal(`<h2>Almost done</h2><p style="margin-top:8px">Your file <b>${esc(fn)}</b> is ${m==='shared'?'saved (choose “Save to Files”)':'in your “Downloads” folder'}.</p><p>Now tap “Upload”, choose this file and confirm. For name/email, only enter your initials and your school email.</p><a class="btn wide" href="${esc(up)}" target="_blank" rel="noopener" data-close style="text-decoration:none;display:flex;justify-content:center;align-items:center;margin-top:12px">Upload</a><button class="btn ghost wide" type="button" data-close style="margin-top:8px">Later</button>`);$('#upTxt').textContent=`Last saved: ${fn}`});S.ach.sentFlag=true;for(const a of ACH)if(!S.ach[a[0]]&&a[3](S))S.ach[a[0]]=today();save();render()};
+$('#kzSave').onclick=()=>{S.kz=$('#kz').value.trim().slice(0,16);save();render()};
+$('#bkSave').onclick=()=>{saveFile(`Wortwerk_Backup_${S.kz||'ich'}_${today()}.json`,{format:'wortwerk-backup',state:S}).then(m=>{if(m!=='abort')$('#bkMsg').textContent=m==='shared'?'Choose “Save to Files” – done.':'Backup saved.'})};
+$('#bkLoad').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=await readFile(f);if(d.format!=='wortwerk-backup'||!d.state)throw 0;S=Object.assign(fresh(),d.state);save();render();$('#bkMsg').textContent='Backup loaded.'}catch(_){$('#bkMsg').textContent='This is not a valid backup file.'}e.target.value=''};
+$('#packFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=await readFile(f);if(!validPack(p))throw 0;S.packs[p.id]=p;save();render();$('#syncMsg').textContent=`Pack “${p.title}” loaded.`}catch(_){$('#syncMsg').textContent='This is not a valid pack file.'}e.target.value=''};
+
+/* ---------- sync from Dropbox ---------- */
+function direct(u){try{const x=new URL(u.trim());if(/(^|\.)dropbox\.com$/.test(x.hostname)){x.hostname='dl.dropboxusercontent.com';x.searchParams.delete('dl');x.searchParams.set('dl','1')}return x.toString()}catch(e){return ''}}
+function packURL(f){if(/^https:\/\//.test(f))return f;try{return new URL('pakete/'+f.replace(/^\/+|^pakete\//g,''),location.href).toString()}catch(e){return ''}}
+async function loadDefaults(){try{const ix=await getJSON(packURL('index.json'));const np={},cfg={};for(const e of ix.packs||[]){if(!e.default)continue;try{const p=await getJSON(packURL(e.file));if(validPack(p)){np[p.id]=p;cfg[p.id]={from:'',to:'',daily:true}}}catch(_){}}if(Object.keys(np).length){S.packs=np;S.packCfg=cfg;save();render()}}catch(e){}}
+async function getJSON(u){const d=direct(u);if(!/^https:\/\//.test(d)&&!d.startsWith(location.origin+'/'))throw new Error('Kein https-Link');const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),10000);try{const r=await fetch(d,{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(tm)}}
+async function sync(manual){if(!S.course){if(manual)$('#syncMsg').textContent='No course link entered yet.';return}
+ $('#syncMsg').textContent='Loading content …';
+ try{const c=await getJSON(S.course);if(c.format!=='biostreak-course')throw new Error('Keine Kurs-Datei');
+  if(typeof c.upload==='string'&&/^https:\/\//.test(c.upload)&&!/dropbox\.com\/scl\/(fo|fi)\//.test(c.upload))S.upload=c.upload;if(typeof c.title==='string')S.courseTitle=c.title.slice(0,60);
+  if(Array.isArray(c.active))S.active=c.active.filter(x=>typeof x==='string');
+  const old=S.packSrc||{},np={},src={},cfg={};let ok=0,bad=0;
+  let list=c.packs||[];if(!(c.v>=2)){list=(Array.isArray(c.active)?c.active:['blatt-wasser','energie']).filter(x=>typeof x==='string').map(id=>({id,file:id+'.json'})).concat(list);c.v=2}
+  for(const e of list.slice(0,80)){const ent=typeof e==='string'?{file:e}:e;if(!ent||typeof ent.file!=='string')continue;const u=packURL(ent.file);
+   let p=null;try{p=await getJSON(u);if(!validPack(p)){p=null;bad++}else ok++}catch(err){bad++;const id=old[u]||ent.id;if(id&&S.packs[id])p=S.packs[id]}
+   if(p){np[p.id]=p;src[u]=p.id;if(c.v>=2)cfg[p.id]={from:ent.from||'',to:ent.to||'',daily:ent.daily!==false}}}
+  S.packs=np;S.packSrc=src;if(c.v>=2)S.packCfg=cfg;
+  S.lastSync=today();save();render();$('#syncMsg').textContent=`Course updated: ${packs().length} packs active today, ${dailyIds().length} in the daily round${bad?` · ${bad} pack link${bad===1?'':'s'} could not be loaded`:''}.`}
+ catch(e){if(!Object.keys(S.packs).length)loadDefaults();$('#syncMsg').textContent='Content could not be loaded ('+(e.name==='AbortError'?'timeout':e.message)+'). You can also load a pack file directly.'}}
+$('#courseSave').onclick=()=>{S.course=$('#courseIn').value.trim();save();sync(true)};
+$('#syncBtn').onclick=()=>sync(true);
+
+/* ---------- teacher: class overview ---------- */
+/* ---------- teacher: course file ---------- */
+let PKL=null;
+function ghRepo(){const h=location.hostname.match(/^([^.]+)\.github\.io$/);if(!h)return null;const seg=location.pathname.split('/').filter(Boolean)[0];return {o:h[1],r:seg&&!/\.html$/.test(seg)?seg:h[1]+'.github.io'}}
+async function loadPackList(){let ix={packs:[]};try{ix=await getJSON(packURL('index.json'))}catch(e){}
+ const list=(ix.packs||[]).map(e=>Object.assign({},e));const gh=ghRepo();
+ if(gh){try{const r=await fetch(`https://api.github.com/repos/${gh.o}/${gh.r}/contents/pakete`,{cache:'no-store'});if(r.ok){const files=(await r.json()).filter(f=>f.type==='file'&&/\.json$/i.test(f.name)&&f.name!=='index.json').map(f=>f.name);
+   for(let i=list.length-1;i>=0;i--)if(!files.includes(list[i].file))list.splice(i,1);
+   for(const f of files)if(!list.some(e=>e.file===f)){try{const p=await getJSON(packURL(f));if(validPack(p))list.push({id:p.id,file:f,title:p.title,bereich:p.bereich||'Eigene Pakete',topics:p.topics.length,items:p.topics.reduce((n,t)=>n+t.items.length,0),niveau:p.niveau||''})}catch(_){}}}}catch(e){}}
+ PKL=list;renderPkMgr()}
+function pkState(e){const c=(S.packCfg||{})[e.id];if(c)return {on:true,daily:c.daily!==false,from:c.from||'',to:c.to||''};if(S.packCfg&&Object.keys(S.packCfg).length)return {on:false,daily:true,from:'',to:''};return {on:!!e.default,daily:true,from:'',to:''}}
+function renderPkMgr(){if(!PKL){$('#pkMgr').innerHTML='<p class="muted">Lade Paketliste …</p>';return}if(!PKL.length){$('#pkMgr').innerHTML='<p class="muted">Keine Pakete gefunden. Liegt der Ordner „pakete“ neben der App?</p>';return}
+ const groups={};for(const e of PKL)(groups[e.bereich||'Weitere']=groups[e.bereich||'Weitere']||[]).push(e);
+ $('#pkMgr').innerHTML=Object.entries(groups).map(([g,es])=>`<div class="pkg"><div class="pkgh"><h4>${esc(g)}</h4><div class="row" style="gap:6px"><button class="btn ghost sm" type="button" data-all="${esc(g)}" data-v="1">alle an</button><button class="btn ghost sm" type="button" data-all="${esc(g)}" data-v="0">alle aus</button></div></div>${es.map(e=>{const st=pkState(e);return `<div class="pkr" data-id="${esc(e.id)}" data-file="${esc(e.file)}" data-g="${esc(g)}"><label class="pkon"><input type="checkbox" data-k="on" ${st.on?'checked':''}><span><b>${esc(e.title)}</b><br><span class="muted">${e.topics} Themen · ${e.items} Aufgaben${e.niveau?' · '+esc(e.niveau):''}</span></span></label><div class="pkx"><label><input type="checkbox" data-k="daily" ${st.daily?'checked':''}> Tagesrunde</label><label>ab <input type="date" data-k="from" value="${esc(st.from)}"></label><label>bis <input type="date" data-k="to" value="${esc(st.to)}"></label></div></div>`}).join('')}</div>`).join('');pkSum()}
+function pkCollect(){return [...document.querySelectorAll('#pkMgr .pkr')].map(r=>{const v=k=>r.querySelector(`[data-k="${k}"]`);return {id:r.dataset.id,file:r.dataset.file,on:v('on').checked,daily:v('daily').checked,from:v('from').value,to:v('to').value}})}
+function pkSum(){const L=pkCollect();const on=L.filter(e=>e.on),now=on.filter(e=>inWin(e)),d=now.filter(e=>e.daily);$('#pkSum').textContent=`${on.length} Pakete aktiviert · heute sichtbar: ${now.length} · in der Tagesrunde: ${d.length}`+(on.some(e=>e.from&&e.to&&e.from>e.to)?' · ⚠ Bei einem Paket liegt „ab“ nach „bis“.':'');
+ document.querySelectorAll('#pkMgr .pkr').forEach(r=>r.classList.toggle('off',!r.querySelector('[data-k=on]').checked))}
+$('#pkMgr').addEventListener('change',pkSum);
+$('#pkMgr').addEventListener('click',e=>{const b=e.target.closest('[data-all]');if(!b)return;document.querySelectorAll(`#pkMgr .pkr[data-g="${CSS.escape(b.dataset.all)}"] [data-k=on]`).forEach(x=>x.checked=b.dataset.v==='1');pkSum()});
+$('#cMake').onclick=()=>{const L=pkCollect().filter(e=>e.on);if(L.some(e=>e.from&&e.to&&e.from>e.to)){toast('Zeitraum prüfen','Bei mindestens einem Paket liegt das Startdatum nach dem Enddatum.');return}
+ const extra=$('#cPacks').value.split(/\n+/).map(s=>s.trim()).filter(s=>/^https:\/\//.test(s)).map(u=>({file:u,daily:true}));
+ const packsL=L.map(e=>{const o={id:e.id,file:e.file,daily:e.daily};if(e.from)o.from=e.from;if(e.to)o.to=e.to;return o}).concat(extra);
+ download('kurs.json',{format:'biostreak-course',v:2,title:$('#cTitle').value.trim(),upload:$('#cUp').value.trim(),packs:packsL});
+ toast('kurs.json gespeichert',`${packsL.length} Pakete eingetragen. Ersetze jetzt in Dropbox die alte kurs.json durch diese Datei (gleicher Dateiname, damit der Link gleich bleibt).`)};
+{const o=new MutationObserver(()=>{if(!$('#lkBody').hidden&&!PKL){PKL=[];loadPackList()}});o.observe($('#lkBody'),{attributes:true});if(!$('#lkBody').hidden){PKL=[];loadPackList()}}
+{const _u=upURL();if(_u)$('#cUp').value=_u}if(S.courseTitle)$('#cTitle').value=S.courseTitle;
+
+/* ---------- teacher: pack editor ---------- */
+const slug=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+function parsePack(src){const L=src.split('\n');let p={format:'biostreak-pack',version:1,id:'',title:'',updated:today(),topics:[]},t=null,q=null;const err=[];let n=0;
+ const flush=()=>{if(!q)return;if(!q.q)err.push('Frage ohne Text');else if(q.t==='mc'&&(q.a<0||q.o.length<2))err.push(`„${q.q.slice(0,30)}…“: braucht eine richtige (+) und mindestens eine falsche (-) Antwort`);else if(q.t==='order'&&q.o.length<2)err.push(`„${q.q.slice(0,30)}…“: Reihenfolge braucht mindestens 2 Schritte`);else if(q.t==='tf'&&typeof q.a!=='boolean')err.push(`„${q.q.slice(0,30)}…“: = wahr oder = falsch fehlt`);else if(!t)err.push('Frage vor dem ersten Thema (##)');else t.items.push(q);q=null};
+ for(let raw of L){const l=raw.trim();if(!l)continue;
+  if(l.startsWith('## ')){flush();const m=l.slice(3).match(/^(.*?)\s*\[(grund|vertief)(?::\s*(.*))?\]\s*$/i);const title=(m?m[1]:l.slice(3)).trim();t={id:slug(title),title,level:m&&m[2].toLowerCase()==='vertief'?'vertief':'grund',requires:m&&m[3]?m[3].split(',').map(s=>slug(s.trim())).filter(Boolean):[],links:[],items:[]};p.topics.push(t)}
+  else if(l.startsWith('# ')){flush();p.title=l.slice(2).trim();p.id=slug(p.title)}
+  else if(l.startsWith('?')){flush();n++;q={id:'',t:'mc',q:l.slice(1).trim(),o:[],a:-1,e:''}}
+  else if(l.startsWith('+')&&q){q.a=q.o.length;q.o.push(l.slice(1).trim())}
+  else if(l.startsWith('-')&&q){q.o.push(l.slice(1).trim())}
+  else if(/^=\s*(wahr|falsch|richtig|stimmt|stimmt nicht)/i.test(l)&&q){q.t='tf';q.a=/wahr|richtig|^=\s*stimmt$/i.test(l);delete q.o}
+  else if(/^\d+[.)]\s/.test(l)&&q){q.t='order';q.o.push(l.replace(/^\d+[.)]\s*/,''))}
+  else if(l.startsWith('!')&&q){q.e=l.slice(1).trim()}
+  else if(l.startsWith('>')&&t){const [ti,u]=l.slice(1).split('|').map(s=>s.trim());if(/^https:\/\//.test(u||''))t.links.push({title:ti,url:u});else err.push(`Link ohne https: ${l}`)}
+  else err.push(`Unklare Zeile: ${l.slice(0,50)}`)}
+ flush();if(!p.title)err.push('Paketname (# …) fehlt');
+ const ids=new Set(topics().map(x=>x.id));for(const tt of p.topics)for(const r of tt.requires)if(!p.topics.some(x=>x.id===r)&&!ids.has(r))err.push(`Thema „${tt.title}“: Voraussetzung „${r}“ nicht gefunden`);
+ let k=0;const used=new Set();for(const tt of p.topics)for(const it of tt.items){k++;let id=`${p.id}-${tt.id}-${sum(it.q)}`;while(used.has(id))id+='x';used.add(id);it.id=id}
+ return {p,err,n:k}}
+$('#pSrc').value=`# Ökologie\n\n## Ökosystem-Grundlagen [grund]\n? Was gehört zur unbelebten Umwelt (abiotische Faktoren)?\n+ Temperatur\n- Konkurrenz\n- Parasiten\n- Fressfeinde\n! Abiotisch = unbelebt: Licht, Temperatur, Wasser, Boden.\n\n? Produzenten bauen mit Lichtenergie organische Stoffe auf.\n= wahr\n! Grüne Pflanzen sind Produzenten.\n\n## Nahrungsnetze [vertief: Ökosystem-Grundlagen]\n? Ordne die Nahrungskette.\n1. Gras\n2. Heuschrecke\n3. Frosch\n4. Storch\n! Pfeile zeigen in Richtung des Energieflusses.\n> PhET: Natural Selection | https://phet.colorado.edu/de/simulations/natural-selection`;
+$('#pCheck').onclick=()=>{const r=parsePack($('#pSrc').value);$('#pOut').textContent=(r.err.length?'Probleme:\n- '+r.err.join('\n- ')+'\n\n':'Keine Probleme gefunden.\n')+`${r.p.topics.length} Themen, ${r.n} Fragen.`};
+$('#pMake').onclick=()=>{const r=parsePack($('#pSrc').value);if(r.err.length){$('#pOut').textContent='Bitte zuerst beheben:\n- '+r.err.join('\n- ');return}download(`Paket_${r.p.id}.json`,r.p);$('#pOut').textContent=`Paket_${r.p.id}.json gespeichert: ${r.p.topics.length} Themen, ${r.n} Fragen. Lege die Datei in deinen Dropbox-Ordner und trage ihren geteilten Link in die Kurs-Datei ein.`};
+
+/* ---------- teacher gate ---------- */
+const LK_HASH='1ouk5zk';let lkOpen=false;try{lkOpen=sessionStorage.getItem('wortwerk.lk')===LK_HASH}catch(e){}
+function lkShow(){$('#lkGate').hidden=lkOpen;$('#lkBody').hidden=!lkOpen}
+$('#lkGate').addEventListener('submit',e=>{e.preventDefault();if(sum($('#lkPw').value.trim()+'lk')===LK_HASH){lkOpen=true;try{sessionStorage.setItem('wortwerk.lk',LK_HASH)}catch(_){}$('#lkPw').value='';$('#lkMsg').textContent='';lkShow()}else{$('#lkMsg').textContent='Falsches Passwort.';$('#lkPw').select()}});
+lkShow();
+
+/* ---------- app install ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+let deferredPrompt=null;
+if(!standalone&&location.protocol==='https:'){
+ if(ios){$('#install').style.display='';$('#installTxt').innerHTML='In Safari, tap <b>Share</b> (the square with an arrow) and then <b>“Add to Home Screen”</b>. Always open Wortwerk from the icon afterwards – only then is your progress saved safely.'}
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#install').style.display='';$('#installTxt').textContent='Install Wortwerk as an app on your device. Always open it from the icon afterwards.';$('#installBtn').style.display=''});
+ $('#installBtn').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('#install').style.display='none'};
+}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+
+/* ---------- start ---------- */
+checkStreak();route();
+if(!S.kz)setTimeout(()=>showModal(`<h2>Welcome to Wortwerk</h2><p style="margin-top:8px">One short round every day – and you rise from Independent Thinker to Global Citizen.</p><label class="muted" for="kz0">Your initials (not your full name)</label><input id="kz0" maxlength="16" autocomplete="off" style="margin:6px 0 12px"><button class="btn wide" type="button" id="kz0b">Let's go</button>`),300);
+document.addEventListener('click',e=>{if(e.target.id==='kz0b'){S.kz=$('#kz0').value.trim().slice(0,16);save();$('#modal').classList.remove('on');render()}});
+if(S.course&&S.lastSync!==today())sync(false);else if(!Object.keys(S.packs).length&&location.protocol!=='file:')loadDefaults();
+}
+</script>
+</body>
+</html>

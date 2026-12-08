@@ -1,0 +1,116 @@
+{
+ "format": "zellwerk-index",
+ "updated": "2026-12-08",
+ "packs": [
+  {
+   "id": "pol-systems",
+   "file": "pol-systems.json",
+   "title": "Systems of Government",
+   "bereich": "Politics & Systems of Government",
+   "niveau": "grundlegend",
+   "default": true,
+   "topics": 3,
+   "items": 29
+  },
+  {
+   "id": "pol-ukus",
+   "file": "pol-ukus.json",
+   "title": "UK & US Political Systems",
+   "bereich": "Politics & Systems of Government",
+   "niveau": "grundlegend",
+   "default": true,
+   "topics": 3,
+   "items": 30
+  },
+  {
+   "id": "soc-identity",
+   "file": "soc-identity.json",
+   "title": "Identity: Ambitions & Obstacles",
+   "bereich": "Society & Models",
+   "niveau": "grundlegend",
+   "default": true,
+   "topics": 3,
+   "items": 26
+  },
+  {
+   "id": "soc-diversity",
+   "file": "soc-diversity.json",
+   "title": "Diversity & Gender",
+   "bereich": "Society & Models",
+   "niveau": "grundlegend",
+   "default": true,
+   "topics": 3,
+   "items": 25
+  },
+  {
+   "id": "soc-models",
+   "file": "soc-models.json",
+   "title": "Social Models & Utopias",
+   "bereich": "Society & Models",
+   "niveau": "grundlegend",
+   "default": true,
+   "topics": 3,
+   "items": 21
+  },
+  {
+   "id": "arg",
+   "file": "arg.json",
+   "title": "Argumentation",
+   "bereich": "Argumentation",
+   "niveau": "grundlegend",
+   "default": true,
+   "topics": 3,
+   "items": 22
+  },
+  {
+   "id": "txt",
+   "file": "txt.json",
+   "title": "Text Types",
+   "bereich": "Text Types",
+   "niveau": "grundlegend",
+   "default": true,
+   "topics": 3,
+   "items": 21
+  },
+  {
+   "id": "lang",
+   "file": "lang.json",
+   "title": "Language & Register",
+   "bereich": "Language & Register",
+   "niveau": "grundlegend",
+   "default": true,
+   "topics": 3,
+   "items": 22
+  },
+  {
+   "id": "ops",
+   "file": "ops.json",
+   "title": "Operators & the Abitur",
+   "bereich": "Operators & Abitur",
+   "niveau": "grundlegend",
+   "default": true,
+   "topics": 4,
+   "items": 25
+  },
+  {
+   "id": "med",
+   "file": "med.json",
+   "title": "Mediation",
+   "bereich": "Mediation",
+   "niveau": "grundlegend",
+   "default": true,
+   "topics": 2,
+   "items": 13
+  },
+  {
+   "id": "ana",
+   "file": "ana.json",
+   "title": "Text Analysis & Stylistic Devices",
+   "bereich": "Text Analysis",
+   "niveau": "grundlegend",
+   "default": true,
+   "topics": 3,
+   "items": 20
+  }
+ ]
+}
