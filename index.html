@@ -462,10 +462,24 @@ const diffDays=(a,b)=>{const p=s=>{const [y,m,d]=s.split('-').map(Number);return
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- state ---------- */
-const fresh=()=>({v:1,kz:'',xp:0,streak:0,best:0,last:'',jokers:0,items:{},ach:{},packs:{},course:CFG.courseUrl||'',upload:CFG.uploadUrl||'',courseTitle:CFG.courseTitle||'',sessions:0,perfect:0,correct:0,answered:0,broken:false,lastSync:'',days:{}});
+const fresh=()=>({v:1,created:new Date().toISOString().slice(0,10),kz:'',xp:0,streak:0,best:0,last:'',jokers:0,items:{},ach:{},packs:{},course:CFG.courseUrl||'',upload:CFG.uploadUrl||'',courseTitle:CFG.courseTitle||'',sessions:0,perfect:0,correct:0,answered:0,broken:false,lastSync:'',days:{}});
 let S;let storageOk=true;
 function load(){try{const r=localStorage.getItem(KEY);S=r?Object.assign(fresh(),JSON.parse(r)):fresh()}catch(e){storageOk=false;S=fresh()}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOk=false}}
+let STO={ls:null,idb:null,ck:null,pers:null};
+function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open('wortwerk',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function idbPut(v){try{const db=await idbOpen();await new Promise((res,rej)=>{const t=db.transaction('s','readwrite');t.objectStore('s').put(v,KEY);t.oncomplete=res;t.onerror=()=>rej(t.error)});STO.idb=true}catch(e){STO.idb=false}}
+async function idbGet(){try{const db=await idbOpen();return await new Promise((res,rej)=>{const t=db.transaction('s','readonly').objectStore('s').get(KEY);t.onsuccess=()=>res(t.result||null);t.onerror=()=>rej(t.error)})}catch(e){STO.idb=false;return null}}
+function ckSet(){try{document.cookie='wokz='+encodeURIComponent(S.kz||'')+';max-age=34560000;path=/;SameSite=Lax;Secure';STO.ck=document.cookie.includes('wokz=')}catch(e){STO.ck=false}}
+function ckGet(){try{const m=document.cookie.match(/(?:^|; )wokz=([^;]*)/);return m?decodeURIComponent(m[1]):''}catch(e){return ''}}
+let idbT=null;
+function save(){S.saved=Date.now();const txt=JSON.stringify(S);try{localStorage.setItem(KEY,txt);STO.ls=true;storageOk=true}catch(e){storageOk=false;STO.ls=false}
+ clearTimeout(idbT);idbT=setTimeout(()=>idbPut(txt),300);if(S.kz&&ckGet()!==S.kz)ckSet()}
+async function restoreBackup(){const empty=!S.kz&&!Object.keys(S.items||{}).length;
+ try{if(navigator.storage&&navigator.storage.persisted)STO.pers=await navigator.storage.persisted()}catch(e){}
+ const raw=await idbGet();let b=null;try{b=raw?JSON.parse(raw):null}catch(e){}
+ if(b&&b.v&&(empty||(b.saved||0)>(S.saved||0)+5000)){S=Object.assign(fresh(),b);try{localStorage.setItem(KEY,raw)}catch(e){}if(S.kz)$('#modal').classList.remove('on');render();return}
+ if(empty){const k=ckGet();if(k){S.kz=k;save();$('#modal').classList.remove('on');render();toast('Welcome back, '+k,'Your progress on this device was empty. If you have a backup file, load it under “Me”.')}}
+ else idbPut(JSON.stringify(S))}
 load();
 if(CFG.courseUrl&&!S.course)S.course=CFG.courseUrl;
 const hk=location.hash.match(/^#kurs=(.+)$/);if(hk){try{S.course=decodeURIComponent(hk[1]);save()}catch(e){}history.replaceState(null,'','#heute')}
@@ -590,7 +604,7 @@ function render(){
  let hint='';if(nextV){const req=nextV.requires.map(r=>all.find(x=>x.id===r)).filter(Boolean);hint=`<div class="next"><b>Next unlock: ${esc(nextV.title)}</b><br><span class="muted">You need: ${req.map(q=>`${esc(q.title)} ${Math.round(mastery(q)*100)} %`).join(' · ')} (goal 80 %)</span></div>`}
  else if(weak)hint=`<div class="next"><b>Tip:</b> <span class="muted">Your weakest topic right now is “${esc(weak.title)}”.</span></div>`;
  $('#nextHint').innerHTML=hint;
- $('#syncTxt').textContent=(storageOk?'':'Warning: this browser does not save your progress (private mode?). ')+(S.lastSync?`Content last updated: ${S.lastSync}`:'');
+ $('#syncTxt').textContent=(storageOk?'':'Warning: this browser does not save your progress (private mode or cookies blocked?). ')+(S.lastSync?`Content last updated: ${S.lastSync}`:'')+` · Storage: local ${STO.ls===false?'✗':'✓'} · database ${STO.idb===false?'✗':STO.idb?'✓':'…'} · cookie ${STO.ck===false?'✗':STO.ck?'✓':'–'} · persistent ${STO.pers?'✓':'no'} · ${window.matchMedia('(display-mode: standalone)').matches||navigator.standalone?'as app':'in browser'}${S.created?` · created ${S.created}`:''}`;
  // topics
  $('#topicList').innerHTML=packs().map(p=>`<h2 style="margin-top:18px">${esc(p.title)}</h2>`+p.topics.map(t=>{const lk=!unlocked(t,all),m=mastery(t);return `<div class="card tp ${lk?'locked':''}"><div class="tpl"><div><span class="lv">${t.level==='vertief'?'Advanced':'Basics'} · ${t.items.length} tasks${t.items.some(i=>TY[i.t])?' · interactive':''}</span><h3>${esc(t.title)}</h3></div>${lk?'<span class="chip" style="background:var(--line);color:var(--soft)">locked</span>':m>=.8?'<span class="chip amber">mastered</span>':''}</div><div class="bar"><i style="width:${m*100}%"></i></div><p class="muted" style="margin-top:6px">${Math.round(m*100)} % mastered · ${Math.round(seenShare(t)*100)} % seen${lk?` · unlocks at 80 % in: ${t.requires.map(r=>esc((all.find(x=>x.id===r)||{title:r}).title)).join(', ')}`:''}</p>${lk?'':`<button class="btn ghost" type="button" data-practice="${esc(t.id)}">Practise</button>`}${!lk&&m>=.8&&t.links&&t.links.length?`<div class="links">${t.links.filter(l=>/^https:\/\//.test(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)} ↗</a>`).join('')}</div>`:''}</div>`}).join('')).join('');
  // achievements
@@ -1187,8 +1201,9 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 
 /* ---------- start ---------- */
 checkStreak();route();
-if(!S.kz)setTimeout(()=>showModal(`<h2>Welcome to Wortwerk</h2><p style="margin-top:8px">One short round every day – and you rise from Independent Thinker to Global Citizen.</p><label class="muted" for="kz0">Your initials (not your full name)</label><input id="kz0" maxlength="16" autocomplete="off" style="margin:6px 0 12px"><button class="btn wide" type="button" id="kz0b">Let's go</button>`),300);
-document.addEventListener('click',e=>{if(e.target.id==='kz0b'){S.kz=$('#kz0').value.trim().slice(0,16);save();$('#modal').classList.remove('on');render()}});
+restoreBackup().finally(()=>{if(!S.kz)showModal(`<h2>Welcome to Wortwerk</h2><p style="margin-top:8px">One short round every day – and you rise from Independent Thinker to Global Citizen.</p><label class="muted" for="kz0">Your initials (not your full name)</label><input id="kz0" maxlength="16" autocomplete="off" style="margin:6px 0 12px"><button class="btn wide" type="button" id="kz0b">Let's go</button>`+(storageOk?'':'<p class="muted" style="margin-top:10px;color:#b42318">Warning: this device currently doesn’t let the app save anything. Your initials and progress will be lost when you close it. Check: Safari settings → turn off “Block All Cookies”, and don’t use a private tab.</p>'))});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='kz0'){e.preventDefault();$('#kz0b').click()}});
+document.addEventListener('click',e=>{if(e.target.id==='kz0b'){const v=$('#kz0').value.trim().slice(0,16);if(!v){toast('Initials missing','Enter your initials, e.g. MK07.');return}S.kz=v;save();$('#modal').classList.remove('on');render()}});
 if(S.lastSync!==today()&&location.protocol!=='file:')sync(false);
 }
 </script>
