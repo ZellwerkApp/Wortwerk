@@ -1,6 +1,6 @@
 {
  "format": "zellwerk-index",
- "updated": "2026-12-08",
+ "updated": "2026-12-16",
  "packs": [
   {
    "id": "pol-systems",
@@ -111,6 +111,16 @@
    "default": true,
    "topics": 4,
    "items": 22
+  },
+  {
+   "id": "gram",
+   "file": "gram.json",
+   "title": "Grammar & Tenses",
+   "bereich": "Grammar & Tenses",
+   "niveau": "grundlegend",
+   "default": true,
+   "topics": 13,
+   "items": 92
   }
  ]
 }
