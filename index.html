@@ -49,6 +49,21 @@ nav.tabs a[aria-current=page]{color:var(--leaf)}
 nav.tabs svg{display:block;margin:0 auto 2px;width:24px;height:24px}
 .view{display:none}.view.on{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.celfx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:400}
+#celOv{position:fixed;inset:0;z-index:350;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,14,20,.55);backdrop-filter:blur(2px)}
+#celOv.on{display:flex}
+#celOv .celc{background:var(--card,#fff);color:var(--ink,#1b1b1b);border-radius:24px;padding:26px 22px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);border:3px solid var(--amber,#e0a526);animation:celpop .5s cubic-bezier(.2,1.4,.4,1)}
+#celOv .celic{display:flex;justify-content:center;margin:-60px auto 6px;width:120px;height:120px;border-radius:50%;background:var(--card,#fff);align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+#celOv .celic svg{width:96px;height:96px}
+#celOv .celk{margin:4px 0 0;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--amber,#c8901c)}
+#celOv h2{margin:4px 0 6px;font-size:24px;line-height:1.2}
+#celOv .cels{margin:0 0 8px;color:var(--soft,#666);font-size:15px}
+#celOv .celq{margin:8px 0 16px;font-style:italic;font-size:16px;line-height:1.4}
+#celOv .btn{width:100%}
+#celOv.k-bereich .celc{border-width:4px;background:linear-gradient(180deg,rgba(224,165,38,.18),transparent 45%),var(--card,#fff)}
+#celOv.k-bereich h2{font-size:26px}
+@keyframes celpop{0%{transform:scale(.6) translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#celOv .celc{animation:none}}
 </style>
 </head>
 <body>
@@ -714,7 +729,7 @@ function finish(){stopSim();const before=rankIdx(S.xp);const allM=topics().map(t
   if(Q.wrong===0){S.perfect++;bonus+=30;lines.push('Flawless +30')}
   if(S.streak%7===0&&S.jokers<2){S.jokers++;S.ach.jokerEarned=true;lines.push('Joker earned')}
   if(h<7||(h===7&&mi<30))S.ach.earlyFlag=true;if(h>=21)S.ach.nightFlag=true}
- S.xp+=Q.xp+bonus;const newA=[];for(const a of ACH)if(!S.ach[a[0]]&&a[3](S)){S.ach[a[0]]=today();newA.push(a[1])}
+ S.xp+=Q.xp+bonus;const newA=[],newI=[];for(const a of ACH)if(!S.ach[a[0]]&&a[3](S)){S.ach[a[0]]=today();newA.push(a[1]);newI.push(a[0])}
  const after=rankIdx(S.xp);save();
  const all=topics();const newly=all.filter(t=>{const b=allM.find(m=>m[0]===t.id);return b&&b[1]<.8&&mastery(t)>=.8});
  const opened=all.filter(t=>t.level==='vertief'&&unlocked(t,all)&&newly.some(n=>t.requires.includes(n.id)));
@@ -725,7 +740,7 @@ function finish(){stopSim();const before=rankIdx(S.xp);const allM=topics().map(t
  if(daily)h+=`<p><b>${S.streak} ${S.streak===1?'day':'days'} in a row</b></p>`;
  if(newA.length)h+=`<p><b>New achievements:</b> ${newA.map(esc).join(', ')}</p>`;
  for(const t of newly){h+=`<div class="next" style="text-align:left"><b>“${esc(t.title)}” mastered!</b>`;const op=opened.filter(o=>o.requires.includes(t.id));if(op.length)h+=`<br>Unlocked: ${op.map(o=>esc(o.title)).join(', ')}`;const ls=(t.links||[]).filter(l=>/^https:\/\//.test(l.url));if(ls.length)h+=`<div class="links">${ls.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)} ↗</a>`).join('')}</div>`;h+='</div>'}
- h+=`<button class="btn wide" type="button" data-close style="margin-top:14px">Continue</button>`;showModal(h);render()}
+ h+=`<button class="btn wide" type="button" data-close style="margin-top:14px">Continue</button>`;showModal(h);render();{const AE=CEL.achEvents(newI);const ev=AE.filter(e=>e.kind==='bereich');for(const p of packs()){const TT=p.topics||[];if(TT.length&&TT.every(t=>mastery(t)>=.8)&&TT.some(t=>{const b=allM.find(m=>m[0]===t.id);return b&&b[1]<.8}))ev.push({kind:'bereich',title:p.title,sub:TT.length+CEL.T.ntop,icon:'<span style="font-size:64px">🏆</span>'})}if(after>before)ev.push({kind:'rank',title:RANKS[after][0],sub:RANKS[after][2],icon:emblem(after)});ev.push(...AE.filter(e=>e.kind!=='bereich'));if(newly.length)ev.push({kind:'topic',title:newly.length===1?newly[0].title:newly.length+CEL.T.ntop,sub:newly.length>1?newly.map(t=>t.title).join(' · '):'',icon:'<span style="font-size:64px">🏅</span>'});CEL.run(ev)}}
 let xpBefore=0;
 $('#startDay').onclick=()=>{xpBefore=S.xp;startSession(buildDaily(),S.last===today()?'free':'daily')};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-practice]');if(!b)return;const t=topics().find(x=>x.id===b.dataset.practice);if(!t)return;xpBefore=S.xp;
@@ -1097,7 +1112,31 @@ $('#dList').addEventListener('click',e=>{const g=e.target.closest('[data-dgo]'),
  card.querySelector('.lkb').innerHTML=dBody(d);const ch=card.querySelector('summary .chip');const v=S.dil[d.id]||{};const html=v.b!=null?'<span class="chip amber">decided</span>':v.a!=null?'<span class="chip">twist open</span>':'';if(ch)ch.outerHTML=html;else if(html)card.querySelector('summary').insertAdjacentHTML('beforeend',html);
  renderDilProf();if(g&&g.dataset.dgo==='b')card.querySelector('.dscale').scrollIntoView({behavior:'smooth',block:'center'})});
 
-function checkAch(){const n=[];for(const a of ACH)if(!S.ach[a[0]]&&a[3](S)){S.ach[a[0]]=today();n.push(a[1])}if(n.length){save();toast('New achievement',n.join(', '))}}
+/* ---------- Feiern: Konfetti, Feuerwerk, Pop-up ---------- */
+const CEL=(()=>{const T={"kick": {"rank": "Rank up!", "ach": "Achievement unlocked!", "topic": "Topic mastered!", "bereich": "Area complete!"}, "next": "Next", "ok": "Yay!", "qo": "“", "qc": "”", "ntop": " topics mastered", "nach": " new achievements", "q": {"rank": ["Level up! Even Shakespeare started somewhere.", "Promoted! Your vocabulary just hit the gym.", "New rank – absolutely brilliant, as the Brits would say.", "You're on fire – metaphorically speaking, of course."], "ach": ["Chuffed to bits – and rightly so!", "Brilliant! Give yourself a pat on the back.", "No irregular verb could stop you.", "That's what we call a flawless performance."], "topic": ["Nailed it!", "Piece of cake now.", "Done and dusted!", "You've got that down pat."], "bereich": ["A whole area mastered – take a bow!", "Fireworks! You've conquered the lot.", "Legendary. Time for a nice cup of tea.", "That's a full house – words, grammar and all."]}};const COLS=['#1f4e9a','#64a0e8','#e0a526','#f4d27a','#e53935','#43a047','#ffffff'];
+ const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ function fx(kind){if(reduce())return;const c=document.createElement('canvas');c.className='celfx';const dpr=Math.min(2,window.devicePixelRatio||1);const W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;document.body.appendChild(c);const g=c.getContext('2d');g.scale(dpr,dpr);
+  const P=[];const add=(x,y,n,sp,up,spread)=>{for(let i=0;i<n;i++){const a=spread?Math.random()*Math.PI*2:(-Math.PI/2+(Math.random()-.5)*1.1+(x<W/2?.35:-.35));const v=sp*(.45+Math.random()*.75);P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(up||0),r:3+Math.random()*4,c:pick(COLS),rot:Math.random()*6,vr:(Math.random()-.5)*.3,s:Math.random()<.5,life:0,max:spread?70+Math.random()*30:150+Math.random()*60,spark:spread})}};
+  let t=0;const bursts=kind==='fire'?[0,22,44,70,95,120]:[];
+  if(kind!=='fire'){add(W*.08,H*.95,90,15,2,false);add(W*.92,H*.95,90,15,2,false)}
+  const step=()=>{t++;if(bursts.includes(t))add(W*(.2+Math.random()*.6),H*(.15+Math.random()*.3),70,6,0,true);
+   g.clearRect(0,0,W,H);for(let i=P.length-1;i>=0;i--){const p=P[i];p.life++;if(p.spark){p.vx*=.96;p.vy=p.vy*.96+.08}else{p.vx*=.99;p.vy+=.22}p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+    const al=Math.max(0,1-p.life/p.max);if(al<=0||p.y>H+20){P.splice(i,1);continue}g.globalAlpha=al;g.fillStyle=p.c;
+    if(p.spark){g.beginPath();g.arc(p.x,p.y,p.r*.6,0,7);g.fill()}else{g.save();g.translate(p.x,p.y);g.rotate(p.rot);p.s?g.fillRect(-p.r,-p.r*.45,p.r*2,p.r*.9):(g.beginPath(),g.arc(0,0,p.r*.7,0,7),g.fill());g.restore()}}
+   g.globalAlpha=1;if(P.length||t<130)requestAnimationFrame(step);else c.remove()};requestAnimationFrame(step)}
+ let Qu=[],busy=false;
+ function ensure(){if(document.getElementById('celOv'))return;document.body.insertAdjacentHTML('beforeend','<div id="celOv" role="dialog" aria-modal="true" aria-live="polite"><div class="celc"><div class="celic" id="celIc"></div><p class="celk" id="celK"></p><h2 id="celT"></h2><p class="cels" id="celS"></p><p class="celq" id="celQ"></p><button class="btn" type="button" id="celB"></button></div></div>');
+  document.getElementById('celB').onclick=next}
+ function show(e){ensure();const o=document.getElementById('celOv');document.getElementById('celIc').innerHTML=e.icon||'';document.getElementById('celK').textContent=T.kick[e.kind];document.getElementById('celT').textContent=e.title;
+  const s=document.getElementById('celS');s.textContent=e.sub||'';s.style.display=e.sub?'':'none';document.getElementById('celQ').textContent=(T.qo||'„')+pick(T.q[e.kind])+(T.qc||'“');
+  document.getElementById('celB').textContent=Qu.length?T.next+' ('+Qu.length+')':T.ok;o.className='on k-'+e.kind;fx(e.kind==='bereich'?'fire':'conf');setTimeout(()=>{const b=document.getElementById('celB');if(b)b.focus()},50)}
+ function next(){if(Qu.length){show(Qu.shift())}else{busy=false;const o=document.getElementById('celOv');if(o)o.className=''}}
+ function run(list){list=(list||[]).filter(Boolean);if(!list.length)return;if(busy){Qu=Qu.concat(list);const b=document.getElementById('celB');if(b)b.textContent=T.next+' ('+Qu.length+')';return}busy=true;Qu=list.slice(1);show(list[0])}
+ function achEvents(ids){const ev=[];for(const id of ids){const a=ACH.find(x=>x[0]===id);if(!a)continue;ev.push({kind:/^b-/.test(id)?'bereich':'ach',title:a[1],sub:a[2],icon:badge(id,true,96)})}const B=ev.filter(e=>e.kind==='bereich'),A=ev.filter(e=>e.kind!=='bereich');if(A.length>2)return B.concat([{kind:'ach',title:A.length+T.nach,sub:A.map(e=>e.title).join(' · '),icon:'<span style="font-size:64px">🎖️</span>'}]);return B.concat(A)}
+ return {run,achEvents,fx,T}})();window.__cel=CEL;
+
+function checkAch(){const n=[];for(const a of ACH)if(!S.ach[a[0]]&&a[3](S)){S.ach[a[0]]=today();n.push(a[0])}if(n.length){save();CEL.run(CEL.achEvents(n))}}
 
 /* ---------- Minispiel: Blitz-Sortierer ---------- */
 let SP=null;
